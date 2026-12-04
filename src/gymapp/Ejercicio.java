@@ -40,4 +40,11 @@ public class Ejercicio {
 		System.out.println("nombre: " + nombre);
 		System.out.println("Grupo muscular:" + grupoMuscular);
 	}
+
+	@Override
+	public String toString() {
+		return "Ejercicio [id=" + id + ", nombre=" + nombre + ", grupoMuscular=" + grupoMuscular + "]";
+	}
+	
+	
 }
