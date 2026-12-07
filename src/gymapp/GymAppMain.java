@@ -38,8 +38,26 @@ public class GymAppMain {
 		System.out.println("Ejercicio añadido correctamente");
 	}
 	
-	public void mostrarEjercicios(CatalogoEjercicios catalogo) {
+	public static void mostrarEjercicios(CatalogoEjercicios catalogo) {
 		catalogo.mostrarEjercicios();
+	}
+	
+	public static void buscarEjercicio(Scanner sc, CatalogoEjercicios catalogo) {
+		int id;
+		Ejercicio e1;
+		System.out.println("Que ejercicio buscas?");
+		id = sc.nextInt();
+		while(id <= 0) {
+			System.out.println("Error,el id no puede ser negativo");
+			id = sc.nextInt();
+		}
+		e1 = catalogo.buscar(id);
+		if(e1 == null) {
+			System.out.println("No se ha encontrado el ejercicio que buscas");
+		}
+		else {
+			System.out.println(e1.toString());
+		}
 	}
 	
 	public static void gestionarEjercicios(Scanner sc,CatalogoEjercicios catalogo) {
@@ -60,13 +78,14 @@ public class GymAppMain {
 				break;
 			case 2:
 				if(catalogo.obtenerCantidadEjercicios() == 0) {
-					System.out.println("No hay ejercicios añadidios");
+					System.out.println("No hay ejercicios añadidos");
 				}
 				else {
 					catalogo.mostrarEjercicios();
 				}
 				break;
 			case 3:
+				buscarEjercicio(sc, catalogo);
 				break;
 			case 4:
 				System.out.println("Volviendo al menu principal");
