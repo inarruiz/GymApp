@@ -40,5 +40,9 @@ public class CatalogoEjercicios {
 		}	
 	}
 	
+	public int obtenerCantidadEjercicios() {
+	    return this.ejercicios.size();
+	}
+	
 
 }

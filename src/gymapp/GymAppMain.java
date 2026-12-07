@@ -4,7 +4,45 @@ import java.util.Scanner;
 
 public class GymAppMain {
 	
-	public static void gestionarEjercicios(Scanner sc) {
+	public static void añadirEjercicio(Scanner sc, CatalogoEjercicios catalogo) {
+		int id;
+		String nombre, grupoMuscular;
+		System.out.println("ID del ejercicio:");
+		id = sc.nextInt();
+		while(id <= 0 || catalogo.buscar(id) != null) {
+			if(id <= 0) {
+				System.out.println("Error, el id no puede ser negativo o 0");
+			}
+			if(catalogo.buscar(id) != null) {
+				System.out.println("Error, ese id ya existe");
+			}
+			id = sc.nextInt();
+		}
+
+		System.out.println("Nombre del ejercicio:");
+		sc.nextLine();
+		nombre = sc.nextLine();
+		while(nombre.isBlank()) {
+			System.out.println("El nombre no puede estar vacio");
+			nombre = sc.nextLine();
+		}
+		
+		System.out.println("Que grupo muscular ejercita?");
+		grupoMuscular = sc.nextLine();
+		while(grupoMuscular.isBlank()) {
+			System.out.println("El grupo muscular no puede estar vacio");
+			grupoMuscular = sc.nextLine();
+		}
+		Ejercicio ejercicio1 = new Ejercicio(id,nombre,grupoMuscular);
+		catalogo.añadirEjercicio(ejercicio1);
+		System.out.println("Ejercicio añadido correctamente");
+	}
+	
+	public void mostrarEjercicios(CatalogoEjercicios catalogo) {
+		catalogo.mostrarEjercicios();
+	}
+	
+	public static void gestionarEjercicios(Scanner sc,CatalogoEjercicios catalogo) {
 		int opcion = 0;
 		do {
 			System.out.println("====== GESTIONAR EJERCICIOS ======\r\n"
@@ -18,8 +56,15 @@ public class GymAppMain {
 			opcion = sc.nextInt();
 			switch(opcion) {
 			case 1:
+				añadirEjercicio(sc, catalogo);
 				break;
 			case 2:
+				if(catalogo.obtenerCantidadEjercicios() == 0) {
+					System.out.println("No hay ejercicios añadidios");
+				}
+				else {
+					catalogo.mostrarEjercicios();
+				}
 				break;
 			case 3:
 				break;
@@ -33,6 +78,7 @@ public class GymAppMain {
 		
 	}
 	public static void main(String[] args) {
+		CatalogoEjercicios catalogo = new CatalogoEjercicios();
 		Scanner sc = new Scanner(System.in);
 		int opcion;
 		do {
@@ -47,7 +93,7 @@ public class GymAppMain {
 				
 			switch(opcion) {
 				case 1:
-					gestionarEjercicios(sc);
+					gestionarEjercicios(sc, catalogo);
 					break;
 				case 2:
 					break;
