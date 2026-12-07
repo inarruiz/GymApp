@@ -37,6 +37,13 @@ public class EjercicioEntrenamiento {
 			System.out.println(aSerie.get(i));
 		}
 	}
+
+	@Override
+	public String toString() {
+		return "EjercicioEntrenamiento [ejercicio=" + ejercicio + ", orden=" + orden + ", aSerie=" + aSerie + "]";
+	}
+	
+	
 	
 	
 	
