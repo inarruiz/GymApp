@@ -69,7 +69,8 @@ public class GymAppMain {
 					+ "2. Mostrar ejercicios\r\n"
 					+ "3. Buscar ejercicio\r\n"
 					+ "4. Editar ejercicio\r\n"
-					+ "5. Volver\r\n"
+					+ "5. Eliminar ejercicio\r\n"
+					+ "6. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
 			opcion = sc.nextInt();
@@ -102,12 +103,20 @@ public class GymAppMain {
 				}
 				break;
 			case 5:
+				if(catalogo.obtenerCantidadEjercicios() == 0) {
+					System.out.println("No hay ejercicios añadidos");
+				}
+				else {
+					eliminarEjercicio(sc,catalogo);
+				}
+				break;
+			case 6:
 				System.out.println("Volviendo al menu principal");
 				break;	
 			default:
 				System.out.println("Error, introduce una opcion del 1 al 5");
 			}
-		}while(opcion != 5);
+		}while(opcion != 6);
 		
 	}
 	
@@ -167,7 +176,6 @@ public class GymAppMain {
 					}
 					ejercicio.setNombre(nombre);
 					System.out.println("Que grupo muscular afecta?");
-					sc.nextLine();
 					grupoMuscular = sc.nextLine();
 					while(grupoMuscular.isBlank()) {
 						System.out.println("El grupo muscular no puede estar vacio");
@@ -182,9 +190,36 @@ public class GymAppMain {
 					System.out.println("Error, introduce un numero del 1 al 4");
 			}
 		}
-		
-		
 	}
+	
+	public static void eliminarEjercicio(Scanner sc, CatalogoEjercicios catalogo) {
+		int id;
+		String eliminar;
+		Ejercicio ejercicio = null;
+		System.out.println("Que ejercicio deseas eliminar?");
+		id = sc.nextInt();
+		ejercicio = catalogo.buscar(id);
+		if(ejercicio == null) {
+		    System.out.println("Ejercicio no encontrado");
+		}
+		else {
+			System.out.println("¿Estás seguro de eliminar el ejercicio " + ejercicio + "? (si/no)");
+			eliminar = sc.next();
+			while(!eliminar.equalsIgnoreCase("si") && !eliminar.equalsIgnoreCase("no")) {
+				System.out.println("Error, debes introducir si o no");
+				eliminar = sc.next();
+			}
+			if(eliminar.equalsIgnoreCase("si")) {
+				catalogo.eliminarEjercicio(ejercicio);
+				System.out.println("Ejercicio eliminado correctamente");
+			}
+			else {
+				System.out.println("Finalmente, no se ha eliminado el ejercicio");
+			}
+			
+		}
+	}
+	
 	public static void main(String[] args) {
 		CatalogoEjercicios catalogo = new CatalogoEjercicios();
 		Scanner sc = new Scanner(System.in);

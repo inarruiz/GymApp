@@ -15,6 +15,10 @@ public class CatalogoEjercicios {
 		ejercicios.add(e1);
 	}
 	
+	public void eliminarEjercicio(Ejercicio e1) {
+		ejercicios.remove(e1);
+	}
+	
 	public void mostrarEjercicios() {
 		for(int i = 0; i < ejercicios.size();i++) {
 			System.out.println(ejercicios.get(i));
