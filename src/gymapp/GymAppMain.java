@@ -68,7 +68,8 @@ public class GymAppMain {
 					+ "1. Añadir ejercicio\r\n"
 					+ "2. Mostrar ejercicios\r\n"
 					+ "3. Buscar ejercicio\r\n"
-					+ "4. Volver\r\n"
+					+ "4. Editar ejercicio\r\n"
+					+ "5. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
 			opcion = sc.nextInt();
@@ -85,15 +86,103 @@ public class GymAppMain {
 				}
 				break;
 			case 3:
-				buscarEjercicio(sc, catalogo);
+				if(catalogo.obtenerCantidadEjercicios() == 0) {
+					System.out.println("No hay ejercicios añadidos");
+				}
+				else {
+					buscarEjercicio(sc, catalogo);
+				}
 				break;
 			case 4:
-				System.out.println("Volviendo al menu principal");
+				if(catalogo.obtenerCantidadEjercicios() == 0) {
+					System.out.println("No hay ejercicios añadidos");
+				}
+				else {
+					modificarEjercicio(sc,catalogo);
+				}
 				break;
+			case 5:
+				System.out.println("Volviendo al menu principal");
+				break;	
 			default:
-				System.out.println("Error, introduce una opcion del 1 al 4");
+				System.out.println("Error, introduce una opcion del 1 al 5");
 			}
-		}while(opcion != 4);
+		}while(opcion != 5);
+		
+	}
+	
+	public static void modificarEjercicio(Scanner sc, CatalogoEjercicios catalogo) {
+		int opcion = 0;
+		int id;
+		String nombre, grupoMuscular;
+		boolean continuar = true;
+		Ejercicio ejercicio = null;
+		
+			System.out.println("Que ejercicio buscas?");
+			id = sc.nextInt();
+			ejercicio = catalogo.buscar(id);
+			if(ejercicio == null) {
+			    continuar = false;
+			    System.out.println("Ejercicio no encontrado");
+			}
+		while(opcion != 4 && continuar){
+			System.out.println("=============MODIFICAR EJERCICIO==============");
+			System.out.println("1. Modificar nombre\r\n"
+					+ "2. Modificar grupo muscular\r\n"
+					+ "3. Modificar ambos\r\n"
+					+ "4. Volver\r\n"
+					+ "\r\n"
+					+ "Selecciona una opción:");
+			opcion = sc.nextInt();
+			switch(opcion) {
+				case 1:
+					System.out.println("Que nombre le quieres poner?");
+					sc.nextLine();
+					nombre = sc.nextLine();
+					while(nombre.isBlank()) {
+						System.out.println("El nombre no puede estar vacio");
+						nombre = sc.nextLine();
+					}
+					ejercicio.setNombre(nombre);
+					System.out.println("Nombre actualizado");
+					break;
+				case 2:
+					System.out.println("Que grupo muscular afecta?");
+					sc.nextLine();
+					grupoMuscular = sc.nextLine();
+					while(grupoMuscular.isBlank()) {
+						System.out.println("El grupo muscular no puede estar vacio");
+						grupoMuscular = sc.nextLine();
+					}
+					ejercicio.setGrupoMuscular(grupoMuscular);
+					System.out.println("Grupo muscular actualizado");
+					break;
+				case 3:
+					System.out.println("Que nombre le quieres poner?");
+					sc.nextLine();
+					nombre = sc.nextLine();
+					while(nombre.isBlank()) {
+						System.out.println("El nombre no puede estar vacio");
+						nombre = sc.nextLine();
+					}
+					ejercicio.setNombre(nombre);
+					System.out.println("Que grupo muscular afecta?");
+					sc.nextLine();
+					grupoMuscular = sc.nextLine();
+					while(grupoMuscular.isBlank()) {
+						System.out.println("El grupo muscular no puede estar vacio");
+						grupoMuscular = sc.nextLine();
+					}
+					ejercicio.setGrupoMuscular(grupoMuscular);
+					System.out.println("Nombre y grupo muscular actualizado");
+					break;
+				case 4:
+					break;
+				default:
+					System.out.println("Error, introduce un numero del 1 al 4");
+			}
+		}
+		
 		
 	}
 	public static void main(String[] args) {
