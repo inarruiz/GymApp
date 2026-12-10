@@ -8,6 +8,7 @@ public class GymAppMain {
 	
 	public static void main(String[] args) {
 		CatalogoEjercicios catalogo = new CatalogoEjercicios();
+		CatalogoEntrenamiento aCatalogoEntrenamientos = new CatalogoEntrenamiento();
 		Scanner sc = new Scanner(System.in);
 		int opcion;
 		do {
@@ -25,6 +26,7 @@ public class GymAppMain {
 					GestionEjercicios.gestionarEjercicios(sc, catalogo);
 					break;
 				case 2:
+					GestionEntrenamientos.gestionarEntrenamientos(sc,aCatalogoEntrenamientos);
 					break;
 				case 3:
 					System.out.println("Hasta pronto");

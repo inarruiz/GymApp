@@ -7,11 +7,21 @@ public class Entrenamiento {
 
 	private int id;
 	private LocalDate fecha;
+	private String nombre;
 	private ArrayList<EjercicioEntrenamiento> ejercicios = new ArrayList<>();
 	
-	public Entrenamiento(int id, LocalDate fecha) {
+	public Entrenamiento(int id,String nombre, LocalDate fecha) {
 		this.id = id;
+		this.nombre = nombre;
 		this.fecha = fecha;
+	}
+
+	public String getNombre() {
+		return nombre;
+	}
+
+	public void setNombre(String nombre) {
+		this.nombre = nombre;
 	}
 
 	public int getId() {
@@ -46,7 +56,8 @@ public class Entrenamiento {
 
 	@Override
 	public String toString() {
-		return "Entrenamiento [id=" + id + ", fecha=" + fecha + "]";
+		return "Entrenamiento [id=" + id + ", fecha=" + fecha + ", nombre=" + nombre + ", ejercicios=" + ejercicios
+				+ "]";
 	}
 
 	
