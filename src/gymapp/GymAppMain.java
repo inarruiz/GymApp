@@ -32,7 +32,7 @@ public class GymAppMain {
 					GestionEjercicios.gestionarEjercicios(sc, catalogo);
 					break;
 				case 2:
-					GestionEntrenamientos.gestionarEntrenamientos(sc,aCatalogoEntrenamientos);
+					GestionEntrenamientos.gestionarEntrenamientos(sc, aCatalogoEntrenamientos, catalogo);
 					break;
 				case 3:
 					System.out.println("Hasta pronto");
