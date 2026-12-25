@@ -9,6 +9,7 @@ import gymapp.modelo.Ejercicio;
 import gymapp.modelo.EjercicioEntrenamiento;
 import gymapp.modelo.Entrenamiento;
 import gymapp.modelo.Serie;
+import gymapp.web.ServidorWeb;
 
 public class GestionEntrenamientos {
 	public static void añadirEntrenamiento(Scanner sc, CatalogoEntrenamiento catalogo) {
@@ -328,7 +329,7 @@ public class GestionEntrenamientos {
 	}
 
 	public static void gestionarEntrenamientos(Scanner sc, CatalogoEntrenamiento catalogo,
-			CatalogoEjercicios catalogoEjercicios) {
+			CatalogoEjercicios catalogoEjercicios, ServidorWeb servidor) {
 		int opcion = 0;
 		do {
 			System.out.println("====== GESTIONAR ENTRENAMIENTOS ======\r\n"
@@ -416,6 +417,7 @@ public class GestionEntrenamientos {
 			default:
 				System.out.println("Introduce una opción del 1 al 14.");
 			}
+			servidor.actualizar();
 		}while(opcion != 14);
 		
 	}

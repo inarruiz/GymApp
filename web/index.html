@@ -11,19 +11,23 @@
     <header class="cabecera">
         <div class="contenedor">
             <div class="marca"><span class="logo" aria-hidden="true"></span>GymApp</div>
-            <span class="ejemplo">Datos de ejemplo</span>
+            <div class="acciones">
+                <button type="button" id="actualizar">Actualizar</button>
+                <button type="button" id="nuevo" class="primario" disabled>+ Entrenamiento</button>
+            </div>
         </div>
     </header>
 
     <main class="contenedor">
-        <nav aria-label="Entrenamientos">
+        <p id="estado" role="status">Cargando entrenamientos…</p>
+        <nav aria-label="Entrenamientos" hidden>
             <h2>Entrenamientos</h2>
             <div id="sesiones"></div>
             <label for="selector">Entrenamiento</label>
             <select id="selector"></select>
         </nav>
 
-        <article aria-labelledby="nombre">
+        <article aria-labelledby="nombre" hidden>
             <header class="resumen" aria-live="polite">
                 <time id="fecha"></time>
                 <h1 id="nombre"></h1>
@@ -34,6 +38,11 @@
                 <button id="alternar" type="button" aria-controls="ejercicios"></button>
             </div>
             <div id="ejercicios"></div>
+            <p id="sin-ejercicios" class="vacio" hidden>Añade un ejercicio para empezar a registrar series.</p>
+            <div class="acciones-sesion">
+                <button type="button" id="agrupar" hidden>Crear superset</button>
+                <button type="button" id="anadir" class="primario">+ Ejercicio</button>
+            </div>
         </article>
     </main>
 
@@ -65,7 +74,55 @@
                 <tbody></tbody>
             </table>
             <p class="vacio" hidden>Este ejercicio todavía no tiene series registradas.</p>
+            <button type="button" class="anadir-serie">+ Registrar serie</button>
         </details>
+    </template>
+
+    <dialog aria-labelledby="titulo-formulario">
+        <form id="formulario">
+            <div class="barra">
+                <h2 id="titulo-formulario"></h2>
+                <button type="button" id="cerrar" aria-label="Cerrar">×</button>
+            </div>
+            <div id="campos"></div>
+            <p id="error" role="alert"></p>
+            <button class="primario" type="submit" id="guardar">Guardar</button>
+        </form>
+    </dialog>
+
+    <template id="form-entrenamiento">
+        <label>Nombre del entrenamiento
+            <input name="nombre" required maxlength="80" placeholder="Ej. Torso" autofocus>
+        </label>
+    </template>
+    <template id="form-ejercicio">
+        <label>Ejercicio del catálogo
+            <select name="ejercicio"><option value="0">Crear un ejercicio nuevo</option></select>
+        </label>
+        <fieldset id="nuevo-ejercicio">
+            <label>Nombre del ejercicio
+                <input name="nombre" required maxlength="80" placeholder="Ej. Press banca">
+            </label>
+            <label>Grupo muscular
+                <input name="grupoMuscular" required maxlength="60" placeholder="Ej. Pecho">
+            </label>
+        </fieldset>
+    </template>
+    <template id="form-serie">
+        <label>Peso (kg)
+            <input name="peso" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" required placeholder="0" autofocus>
+        </label>
+        <label>Repeticiones
+            <input name="repeticiones" type="number" inputmode="numeric" min="1" step="1" required>
+        </label>
+        <label>Descanso (s)
+            <input name="descanso" type="number" inputmode="numeric" min="0" step="1" value="60" required>
+        </label>
+    </template>
+    <template id="form-superset">
+        <label>Primer ejercicio<select name="primero"></select></label>
+        <label>Segundo ejercicio<select name="segundo"></select></label>
+        <p>El segundo ejercicio quedará justo después del primero.</p>
     </template>
 </body>
 </html>

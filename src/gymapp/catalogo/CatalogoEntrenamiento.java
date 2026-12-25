@@ -26,6 +26,10 @@ public class CatalogoEntrenamiento {
 		}
 	}
 	
+	public ArrayList<Entrenamiento> obtenerEntrenamientos() {
+		return new ArrayList<>(entrenamientos);
+	}
+
 	public void mostrarResumen() {
 		for (Entrenamiento entrenamiento : entrenamientos) {
 			System.out.println("ID " + entrenamiento.getId() + " | " + entrenamiento.getNombre()

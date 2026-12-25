@@ -4,6 +4,7 @@ import java.util.Scanner;
 
 import gymapp.catalogo.CatalogoEjercicios;
 import gymapp.modelo.Ejercicio;
+import gymapp.web.ServidorWeb;
 
 public class GestionEjercicios {
 	
@@ -53,7 +54,7 @@ public class GestionEjercicios {
 		}
 	}
 	
-	public static void gestionarEjercicios(Scanner sc,CatalogoEjercicios catalogo) {
+	public static void gestionarEjercicios(Scanner sc, CatalogoEjercicios catalogo, ServidorWeb servidor) {
 		int opcion = 0;
 		do {
 			System.out.println("====== GESTIONAR EJERCICIOS ======\r\n"
@@ -70,6 +71,7 @@ public class GestionEjercicios {
 			switch(opcion) {
 			case 1:
 				añadirEjercicio(sc, catalogo);
+				servidor.actualizar();
 				break;
 			case 2:
 				if(catalogo.obtenerCantidadEjercicios() == 0) {
@@ -92,7 +94,7 @@ public class GestionEjercicios {
 					System.out.println("No hay ejercicios añadidos");
 				}
 				else {
-					modificarEjercicio(sc,catalogo);
+					modificarEjercicio(sc, catalogo, servidor);
 				}
 				break;
 			case 5:
@@ -101,6 +103,7 @@ public class GestionEjercicios {
 				}
 				else {
 					eliminarEjercicio(sc,catalogo);
+					servidor.actualizar();
 				}
 				break;
 			case 6:
@@ -113,7 +116,7 @@ public class GestionEjercicios {
 		
 	}
 	
-	public static void modificarEjercicio(Scanner sc, CatalogoEjercicios catalogo) {
+	public static void modificarEjercicio(Scanner sc, CatalogoEjercicios catalogo, ServidorWeb servidor) {
 		int opcion = 0;
 		int id;
 		String nombre, grupoMuscular;
@@ -145,6 +148,7 @@ public class GestionEjercicios {
 						nombre = sc.nextLine();
 					}
 					ejercicio.setNombre(nombre);
+					servidor.actualizar();
 					System.out.println("Nombre actualizado");
 					break;
 				case 2:
@@ -172,6 +176,7 @@ public class GestionEjercicios {
 						grupoMuscular = sc.nextLine();
 					}
 					ejercicio.setGrupoMuscular(grupoMuscular);
+					servidor.actualizar();
 					System.out.println("Nombre y grupo muscular actualizado");
 					break;
 				case 4:

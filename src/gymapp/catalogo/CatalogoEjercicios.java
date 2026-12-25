@@ -21,6 +21,10 @@ public class CatalogoEjercicios {
 		ejercicios.remove(e1);
 	}
 	
+	public ArrayList<Ejercicio> obtenerEjercicios() {
+		return new ArrayList<>(ejercicios);
+	}
+
 	public void mostrarEjercicios() {
 		for(int i = 0; i < ejercicios.size();i++) {
 			System.out.println(ejercicios.get(i));

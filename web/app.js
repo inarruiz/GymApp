@@ -1,89 +1,21 @@
-// Datos de ejemplo con los mismos campos que usa el modelo de GymApp.
-const entrenamientos = [
-    {
-        id: 1, nombre: "Torso", fecha: "2026-12-23",
-        ejercicios: [
-            {
-                orden: 1, nombre: "Press banca", numeroSuperset: 1,
-                series: [
-                    { numero: 1, peso: 60, repeticiones: 10, descanso: 0 },
-                    { numero: 2, peso: 62.5, repeticiones: 8, descanso: 0 },
-                    { numero: 3, peso: 65, repeticiones: 6, descanso: 0 }
-                ]
-            },
-            {
-                orden: 2, nombre: "Remo con barra", numeroSuperset: 1,
-                series: [
-                    { numero: 1, peso: 50, repeticiones: 10, descanso: 90 },
-                    { numero: 2, peso: 52.5, repeticiones: 8, descanso: 90 },
-                    { numero: 3, peso: 55, repeticiones: 8, descanso: 120 }
-                ]
-            },
-            {
-                orden: 3, nombre: "Press militar", numeroSuperset: 0,
-                series: [
-                    { numero: 1, peso: 30, repeticiones: 10, descanso: 60 },
-                    { numero: 2, peso: 32.5, repeticiones: 8, descanso: 90 },
-                    { numero: 3, peso: 35, repeticiones: 6, descanso: 90 }
-                ]
-            }
-        ]
-    },
-    {
-        id: 2, nombre: "Pierna", fecha: "2026-12-21",
-        ejercicios: [
-            {
-                orden: 1, nombre: "Sentadilla", numeroSuperset: 0,
-                series: [
-                    { numero: 1, peso: 75, repeticiones: 10, descanso: 90 },
-                    { numero: 2, peso: 80, repeticiones: 8, descanso: 120 },
-                    { numero: 3, peso: 85, repeticiones: 6, descanso: 120 }
-                ]
-            },
-            {
-                orden: 2, nombre: "Peso muerto rumano", numeroSuperset: 0,
-                series: [
-                    { numero: 1, peso: 60, repeticiones: 10, descanso: 90 },
-                    { numero: 2, peso: 65, repeticiones: 8, descanso: 90 }
-                ]
-            },
-            { orden: 3, nombre: "Zancadas", numeroSuperset: 0, series: [] }
-        ]
-    },
-    {
-        id: 3, nombre: "Brazos", fecha: "2026-12-19",
-        ejercicios: [
-            {
-                orden: 1, nombre: "Curl con mancuernas", numeroSuperset: 1,
-                series: [
-                    { numero: 1, peso: 12.5, repeticiones: 12, descanso: 0 },
-                    { numero: 2, peso: 12.5, repeticiones: 10, descanso: 0 }
-                ]
-            },
-            {
-                orden: 2, nombre: "Fondos", numeroSuperset: 1,
-                series: [
-                    { numero: 1, peso: 0, repeticiones: 10, descanso: 60 },
-                    { numero: 2, peso: 0, repeticiones: 8, descanso: 60 }
-                ]
-            },
-            {
-                orden: 3, nombre: "Curl martillo", numeroSuperset: 2,
-                series: [{ numero: 1, peso: 10, repeticiones: 12, descanso: 0 }]
-            },
-            {
-                orden: 4, nombre: "Extensión de tríceps", numeroSuperset: 2,
-                series: [{ numero: 1, peso: 20, repeticiones: 12, descanso: 60 }]
-            }
-        ]
-    }
-];
-
+let entrenamientos = [];
+let catalogo = [];
+let version;
 const sesiones = document.getElementById("sesiones");
 const selector = document.getElementById("selector");
+const actualizar = document.getElementById("actualizar");
+const estado = document.getElementById("estado");
+const navegacion = document.querySelector("nav");
+const detalleSesion = document.querySelector("article");
 const lista = document.getElementById("ejercicios");
 const alternar = document.getElementById("alternar");
 const plantilla = document.getElementById("plantilla-ejercicio");
+const dialogo = document.querySelector("dialog");
+const formulario = document.getElementById("formulario");
+const campos = document.getElementById("campos");
+const errorFormulario = document.getElementById("error");
+const guardar = document.getElementById("guardar");
+const agrupar = document.getElementById("agrupar");
 
 function mostrarFecha(fecha) {
     const dia = new Date(fecha + "T00:00:00");
@@ -100,7 +32,13 @@ function contarSeries(ejercicios) {
     return total;
 }
 
+function etiquetaCantidad(cantidad, singular) {
+    return cantidad === 1 ? singular : singular + "s";
+}
+
 function crearSelector() {
+    sesiones.replaceChildren();
+    selector.replaceChildren();
     const plantillaSesion = document.getElementById("plantilla-sesion");
     for (const sesion of entrenamientos) {
         const boton = plantillaSesion.content.firstElementChild.cloneNode(true);
@@ -109,8 +47,11 @@ function crearSelector() {
         boton.querySelector(".dia strong").textContent = fecha.getDate();
         boton.querySelector(".dia span").textContent = fecha.toLocaleDateString("es-ES", { month: "short" });
         boton.querySelector(".info strong").textContent = sesion.nombre;
+        const ejercicios = sesion.ejercicios.length;
+        const series = contarSeries(sesion.ejercicios);
         boton.querySelector("small").textContent =
-            sesion.ejercicios.length + " ejercicios · " + contarSeries(sesion.ejercicios) + " series";
+            ejercicios + " " + etiquetaCantidad(ejercicios, "ejercicio") + " · " +
+            series + " " + etiquetaCantidad(series, "serie");
         boton.addEventListener("click", () => mostrarEntrenamiento(sesion.id));
         sesiones.append(boton);
 
@@ -126,7 +67,7 @@ function crearEjercicio(ejercicio) {
     detalle.querySelector(".orden").textContent = ejercicio.orden;
     detalle.querySelector(".nombre").textContent = ejercicio.nombre;
     const cantidad = ejercicio.series.length;
-    detalle.querySelector(".cantidad").textContent = cantidad + (cantidad === 1 ? " serie" : " series");
+    detalle.querySelector(".cantidad").textContent = cantidad + " " + etiquetaCantidad(cantidad, "serie");
     detalle.querySelector("table").hidden = cantidad === 0;
     detalle.querySelector(".vacio").hidden = cantidad !== 0;
 
@@ -139,6 +80,7 @@ function crearEjercicio(ejercicio) {
         fila.insertCell().textContent = serie.descanso + " s";
     }
     detalle.addEventListener("toggle", actualizarBoton);
+    detalle.querySelector(".anadir-serie").addEventListener("click", () => abrirSerie(ejercicio));
     return detalle;
 }
 
@@ -156,6 +98,17 @@ function mostrarEjercicios(ejercicios) {
                 grupo.className = "superset";
                 const titulo = document.createElement("h3");
                 titulo.textContent = "Superset " + numero;
+                const deshacer = document.createElement("button");
+                deshacer.type = "button";
+                deshacer.className = "deshacer";
+                deshacer.textContent = "Deshacer";
+                deshacer.addEventListener("click", () => {
+                    abrirFormulario("Deshacer superset " + numero, "deshacer-superset", "Deshacer");
+                    campos.textContent = "Los ejercicios conservarán sus series y su posición.";
+                    agregarCampo("superset", numero);
+                    dialogo.showModal();
+                });
+                titulo.append(deshacer);
                 grupo.append(titulo);
                 lista.append(grupo);
                 grupos.set(numero, grupo);
@@ -177,21 +130,158 @@ function mostrarEntrenamiento(id) {
     fecha.textContent = mostrarFecha(sesion.fecha);
     document.getElementById("nombre").textContent = sesion.nombre;
     const supersets = mostrarEjercicios(sesion.ejercicios);
+    const sinEjercicios = sesion.ejercicios.length === 0;
+    document.getElementById("sin-ejercicios").hidden = !sinEjercicios;
+    alternar.hidden = sinEjercicios;
+    agrupar.hidden = sesion.ejercicios.filter(ejercicio => ejercicio.numeroSuperset === 0).length < 2;
     const totales = document.getElementById("totales");
     totales.replaceChildren();
     const datos = [
-        [sesion.ejercicios.length, "Ejercicios"],
-        [contarSeries(sesion.ejercicios), "Series"],
-        [supersets, supersets === 1 ? "Superset" : "Supersets"]
+        [sesion.ejercicios.length, "Ejercicio"],
+        [contarSeries(sesion.ejercicios), "Serie"],
+        [supersets, "Superset"]
     ];
     for (const [valor, etiqueta] of datos) {
         const bloque = document.createElement("div");
         const cifra = document.createElement("strong");
         cifra.textContent = valor;
-        bloque.append(cifra, etiqueta);
+        bloque.append(cifra, etiquetaCantidad(valor, etiqueta));
         totales.append(bloque);
     }
     actualizarBoton();
+}
+
+function mostrarDatos(datos, idSeleccionado) {
+    entrenamientos = datos.entrenamientos;
+    catalogo = datos.catalogo;
+    version = datos.version;
+    crearSelector();
+    const vacio = entrenamientos.length === 0;
+    navegacion.hidden = vacio;
+    detalleSesion.hidden = vacio;
+    estado.hidden = !vacio;
+    if (vacio) {
+        estado.textContent = "Crea tu primer entrenamiento para añadir ejercicios y registrar series.";
+        return;
+    }
+    const seleccion = entrenamientos.find(sesion => sesion.id === idSeleccionado);
+    mostrarEntrenamiento(seleccion ? seleccion.id : entrenamientos[0].id);
+}
+
+async function cargarEntrenamientos() {
+    actualizar.disabled = true;
+    document.getElementById("nuevo").disabled = true;
+    try {
+        const respuesta = await fetch("/api/datos");
+        if (!respuesta.ok) {
+            throw new Error("Error HTTP " + respuesta.status);
+        }
+        mostrarDatos(await respuesta.json(), Number(selector.value));
+        document.getElementById("nuevo").disabled = false;
+    } catch (error) {
+        estado.hidden = false;
+        estado.textContent = "No se pudieron consultar los entrenamientos. Comprueba que GymApp esté en ejecución y pulsa Actualizar.";
+        navegacion.hidden = true;
+        detalleSesion.hidden = true;
+    } finally {
+        actualizar.disabled = false;
+    }
+}
+
+function abrirFormulario(titulo, ruta, accion, plantillaId) {
+    document.getElementById("titulo-formulario").textContent = titulo;
+    formulario.dataset.ruta = ruta;
+    guardar.textContent = accion;
+    errorFormulario.textContent = "";
+    campos.replaceChildren();
+    if (plantillaId) {
+        campos.append(document.getElementById(plantillaId).content.cloneNode(true));
+    }
+}
+
+function agregarCampo(nombre, valor) {
+    const campo = document.createElement("input");
+    campo.type = "hidden";
+    campo.name = nombre;
+    campo.value = valor;
+    campos.append(campo);
+}
+
+function abrirEjercicio() {
+    abrirFormulario("Añadir ejercicio", "ejercicios", "Añadir", "form-ejercicio");
+    const opciones = formulario.elements.ejercicio;
+    const nuevo = document.getElementById("nuevo-ejercicio");
+    for (const ejercicio of catalogo) {
+        opciones.add(new Option(ejercicio.nombre + " · " + ejercicio.grupoMuscular, ejercicio.id));
+    }
+    function mostrarCampos() {
+        nuevo.hidden = opciones.value !== "0";
+        nuevo.disabled = nuevo.hidden;
+    }
+    opciones.addEventListener("change", mostrarCampos);
+    if (catalogo.length > 0) {
+        opciones.selectedIndex = 1;
+    }
+    mostrarCampos();
+    dialogo.showModal();
+}
+
+function abrirSerie(ejercicio) {
+    abrirFormulario("Serie " + (ejercicio.series.length + 1) + " · " + ejercicio.nombre,
+        "series", "Guardar serie", "form-serie");
+    agregarCampo("posicion", ejercicio.orden);
+    const anterior = ejercicio.series[ejercicio.series.length - 1];
+    if (anterior) {
+        formulario.elements.peso.value = anterior.peso;
+        formulario.elements.repeticiones.value = anterior.repeticiones;
+        formulario.elements.descanso.value = anterior.descanso;
+    }
+    dialogo.showModal();
+}
+
+function abrirSuperset() {
+    abrirFormulario("Crear superset", "supersets", "Agrupar", "form-superset");
+    const sesion = entrenamientos.find(sesion => sesion.id === Number(selector.value));
+    for (const ejercicio of sesion.ejercicios) {
+        if (ejercicio.numeroSuperset === 0) {
+            const nombre = ejercicio.orden + ". " + ejercicio.nombre;
+            formulario.elements.primero.add(new Option(nombre, ejercicio.orden));
+            formulario.elements.segundo.add(new Option(nombre, ejercicio.orden));
+        }
+    }
+    formulario.elements.segundo.selectedIndex = 1;
+    dialogo.showModal();
+}
+
+async function guardarCambios(evento) {
+    evento.preventDefault();
+    if (guardar.disabled) return;
+    guardar.disabled = true;
+    errorFormulario.textContent = "";
+    const datos = new URLSearchParams(new FormData(formulario));
+    datos.set("version", version);
+    datos.set("entrenamiento", selector.value);
+    try {
+        const respuesta = await fetch("/api/" + formulario.dataset.ruta, {
+            method: "POST",
+            headers: { "X-GymApp": "web" },
+            body: datos
+        });
+        const resultado = await respuesta.json();
+        if (!respuesta.ok) {
+            errorFormulario.textContent = resultado.error;
+            return;
+        }
+        dialogo.close();
+        mostrarDatos(resultado.datos, resultado.id);
+        if (formulario.dataset.ruta === "series") {
+            lista.querySelectorAll("details")[Number(datos.get("posicion")) - 1].scrollIntoView({ block: "nearest" });
+        }
+    } catch (error) {
+        errorFormulario.textContent = "No se pudo confirmar el cambio. Comprueba la conexión y pulsa Actualizar.";
+    } finally {
+        guardar.disabled = false;
+    }
 }
 
 function actualizarBoton() {
@@ -207,5 +297,13 @@ alternar.addEventListener("click", () => {
 });
 
 selector.addEventListener("change", () => mostrarEntrenamiento(Number(selector.value)));
-crearSelector();
-mostrarEntrenamiento(entrenamientos[0].id);
+actualizar.addEventListener("click", cargarEntrenamientos);
+document.getElementById("nuevo").addEventListener("click", () => {
+    abrirFormulario("Nuevo entrenamiento", "entrenamientos", "Crear entrenamiento", "form-entrenamiento");
+    dialogo.showModal();
+});
+document.getElementById("anadir").addEventListener("click", abrirEjercicio);
+agrupar.addEventListener("click", abrirSuperset);
+document.getElementById("cerrar").addEventListener("click", () => dialogo.close());
+formulario.addEventListener("submit", guardarCambios);
+cargarEntrenamientos();
