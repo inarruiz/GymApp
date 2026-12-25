@@ -1,6 +1,8 @@
-package gymapp;
+package gymapp.catalogo;
 
 import java.util.ArrayList;
+
+import gymapp.modelo.Entrenamiento;
 
 public class CatalogoEntrenamiento {
 	

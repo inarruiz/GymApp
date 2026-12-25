@@ -1,7 +1,10 @@
-package gymapp;
+package gymapp.consola;
 
 import java.util.Scanner;
 import java.time.LocalDate;
+
+import gymapp.catalogo.CatalogoEntrenamiento;
+import gymapp.modelo.Entrenamiento;
 
 public class GestionEntrenamientos {
 	public static void añadirEntrenamiento(Scanner sc, CatalogoEntrenamiento catalogo) {

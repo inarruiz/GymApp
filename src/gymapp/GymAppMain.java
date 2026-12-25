@@ -2,6 +2,12 @@ package gymapp;
 
 import java.util.Scanner;
 
+import gymapp.catalogo.CatalogoEjercicios;
+import gymapp.catalogo.CatalogoEntrenamiento;
+import gymapp.consola.EntradaConsola;
+import gymapp.consola.GestionEjercicios;
+import gymapp.consola.GestionEntrenamientos;
+
 public class GymAppMain {
 	
 	

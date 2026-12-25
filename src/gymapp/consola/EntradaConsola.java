@@ -1,4 +1,4 @@
-package gymapp;
+package gymapp.consola;
 
 import java.util.Scanner;
 

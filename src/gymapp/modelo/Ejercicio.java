@@ -1,4 +1,4 @@
-package gymapp;
+package gymapp.modelo;
 
 public class Ejercicio {
 

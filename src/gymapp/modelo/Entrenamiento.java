@@ -1,4 +1,4 @@
-package gymapp;
+package gymapp.modelo;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

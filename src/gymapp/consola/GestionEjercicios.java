@@ -1,6 +1,9 @@
-package gymapp;
+package gymapp.consola;
 
 import java.util.Scanner;
+
+import gymapp.catalogo.CatalogoEjercicios;
+import gymapp.modelo.Ejercicio;
 
 public class GestionEjercicios {
 	

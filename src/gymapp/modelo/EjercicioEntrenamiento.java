@@ -1,4 +1,4 @@
-package gymapp;
+package gymapp.modelo;
 
 import java.util.ArrayList;
 
