@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GymApp | Entrenamientos</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header class="cabecera">
+        <div class="contenedor">
+            <div class="marca"><span class="logo" aria-hidden="true"></span>GymApp</div>
+            <span class="ejemplo">Datos de ejemplo</span>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <nav aria-label="Entrenamientos">
+            <h2>Entrenamientos</h2>
+            <div id="sesiones"></div>
+            <label for="selector">Entrenamiento</label>
+            <select id="selector"></select>
+        </nav>
+
+        <article aria-labelledby="nombre">
+            <header class="resumen" aria-live="polite">
+                <time id="fecha"></time>
+                <h1 id="nombre"></h1>
+                <div id="totales"></div>
+            </header>
+            <div class="barra">
+                <h2>Ejercicios</h2>
+                <button id="alternar" type="button" aria-controls="ejercicios"></button>
+            </div>
+            <div id="ejercicios"></div>
+        </article>
+    </main>
+
+    <template id="plantilla-sesion">
+        <button type="button">
+            <span class="dia"><strong></strong><span></span></span>
+            <span class="info"><strong></strong><small></small></span>
+            <span class="flecha" aria-hidden="true"></span>
+        </button>
+    </template>
+
+    <template id="plantilla-ejercicio">
+        <details open>
+            <summary>
+                <span class="orden"></span>
+                <span class="nombre"></span>
+                <span class="cantidad"></span>
+                <span class="flecha" aria-hidden="true"></span>
+            </summary>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Serie</th>
+                        <th scope="col">Peso</th>
+                        <th scope="col">Repeticiones</th>
+                        <th scope="col">Descanso</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <p class="vacio" hidden>Este ejercicio todavía no tiene series registradas.</p>
+        </details>
+    </template>
+</body>
+</html>
