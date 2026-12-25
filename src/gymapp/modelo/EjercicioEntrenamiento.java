@@ -5,6 +5,7 @@ import java.util.ArrayList;
 public class EjercicioEntrenamiento {
 	private Ejercicio ejercicio;
 	private int orden;
+	private int numeroSuperset = 0;
 	private ArrayList<Serie> aSerie = new ArrayList<Serie>();
 	
 	public EjercicioEntrenamiento(Ejercicio ejercicio, int orden) {
@@ -28,6 +29,21 @@ public class EjercicioEntrenamiento {
 		this.orden = orden;
 	}
 	
+	public int getNumeroSuperset() {
+		return numeroSuperset;
+	}
+
+	void setNumeroSuperset(int numeroSuperset) {
+		this.numeroSuperset = numeroSuperset;
+	}
+
+	public String textoSuperset() {
+		if (numeroSuperset == 0) {
+			return "";
+		}
+		return " | Superset " + numeroSuperset;
+	}
+
 	public void añadirSerie(Serie serie) {
 		aSerie.add(serie);
 	}
@@ -48,7 +64,7 @@ public class EjercicioEntrenamiento {
 	}
 
 	public void mostrarSeries() {
-		System.out.println(orden + ". " + ejercicio.getNombre());
+		System.out.println(orden + ". " + ejercicio.getNombre() + textoSuperset());
 		if (aSerie.isEmpty()) {
 			System.out.println("Este ejercicio todavía no tiene series registradas.");
 		}
@@ -59,7 +75,8 @@ public class EjercicioEntrenamiento {
 
 	@Override
 	public String toString() {
-		return "EjercicioEntrenamiento [ejercicio=" + ejercicio + ", orden=" + orden + ", aSerie=" + aSerie + "]";
+		return "EjercicioEntrenamiento [ejercicio=" + ejercicio + ", orden=" + orden
+				+ textoSuperset() + ", aSerie=" + aSerie + "]";
 	}
 	
 	

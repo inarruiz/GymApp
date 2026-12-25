@@ -177,7 +177,10 @@ public class GestionEntrenamientos {
 		} else if (opcion == 2) {
 			System.out.println("Introduce la nueva posición:");
 			int nuevaPosicion = EntradaConsola.leerEnRango(sc, entrenamiento.getEjercicios().size());
-			entrenamiento.moverEjercicio(ejercicio, nuevaPosicion);
+			if (!entrenamiento.moverEjercicio(ejercicio, nuevaPosicion)) {
+				System.out.println("Ese cambio separaría un superset. Deshazlo primero desde la opción 13.");
+				return;
+			}
 		} else {
 			return;
 		}
@@ -269,6 +272,61 @@ public class GestionEntrenamientos {
 		}
 	}
 
+	public static void organizarSupersets(Scanner sc, CatalogoEntrenamiento catalogo) {
+		Entrenamiento entrenamiento = seleccionarEntrenamiento(sc, catalogo);
+		if (entrenamiento == null) {
+			return;
+		}
+
+		int cantidad = entrenamiento.getEjercicios().size();
+		if (cantidad < 2) {
+			System.out.println("Necesitas al menos dos ejercicios en el entrenamiento para crear un superset.");
+			return;
+		}
+
+		entrenamiento.mostrarEjercicios();
+		System.out.println("1. Crear superset");
+		System.out.println("2. Deshacer superset");
+		System.out.println("3. Volver");
+		int opcion = EntradaConsola.leerEnRango(sc, 3);
+
+		if (opcion == 1) {
+			crearSuperset(sc, entrenamiento);
+		} else if (opcion == 2) {
+			int cantidadSupersets = entrenamiento.obtenerCantidadSupersets();
+			if (cantidadSupersets == 0) {
+				System.out.println("Este entrenamiento todavía no tiene supersets.");
+				return;
+			}
+			System.out.println("Introduce el número del superset que quieres deshacer:");
+			int numero = EntradaConsola.leerEnRango(sc, cantidadSupersets);
+			entrenamiento.deshacerSuperset(numero);
+			System.out.println("Superset deshecho. Se conservan los ejercicios y sus series.");
+			entrenamiento.mostrarEjercicios();
+		}
+	}
+
+	private static void crearSuperset(Scanner sc, Entrenamiento entrenamiento) {
+		int cantidad = entrenamiento.getEjercicios().size();
+		if (cantidad - entrenamiento.obtenerCantidadSupersets() * 2 < 2) {
+			System.out.println("Necesitas dos ejercicios que no pertenezcan a ningún superset.");
+			return;
+		}
+
+		System.out.println("Introduce la posición del primer ejercicio:");
+		int primera = EntradaConsola.leerEnRango(sc, cantidad);
+		System.out.println("Introduce la posición del segundo ejercicio. Se colocará justo después del primero:");
+		int segunda = EntradaConsola.leerEnRango(sc, cantidad);
+		EjercicioEntrenamiento primero = entrenamiento.getEjercicios().get(primera - 1);
+		EjercicioEntrenamiento segundo = entrenamiento.getEjercicios().get(segunda - 1);
+		if (!entrenamiento.crearSuperset(primero, segundo)) {
+			System.out.println("Elige dos posiciones distintas que no pertenezcan a otro superset.");
+			return;
+		}
+		System.out.println("Superset creado.");
+		entrenamiento.mostrarEjercicios();
+	}
+
 	public static void gestionarEntrenamientos(Scanner sc, CatalogoEntrenamiento catalogo,
 			CatalogoEjercicios catalogoEjercicios) {
 		int opcion = 0;
@@ -287,7 +345,8 @@ public class GestionEntrenamientos {
 					+ "10. Eliminar ejercicio de un entrenamiento\r\n"
 					+ "11. Editar serie\r\n"
 					+ "12. Eliminar serie\r\n"
-					+ "13. Volver\r\n"
+					+ "13. Organizar supersets\r\n"
+					+ "14. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
 			opcion = EntradaConsola.leerEntero(sc);
@@ -349,12 +408,15 @@ public class GestionEntrenamientos {
 				eliminarSerie(sc, catalogo);
 				break;
 			case 13:
+				organizarSupersets(sc, catalogo);
+				break;
+			case 14:
 				System.out.println("Volviendo al menú principal");
 				break;	
 			default:
-				System.out.println("Introduce una opción del 1 al 13.");
+				System.out.println("Introduce una opción del 1 al 14.");
 			}
-		}while(opcion != 13);
+		}while(opcion != 14);
 		
 	}
 	
