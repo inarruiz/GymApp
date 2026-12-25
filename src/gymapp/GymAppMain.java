@@ -19,7 +19,7 @@ public class GymAppMain {
 				+ "3. Salir\r\n"
 				+ "\r\n"
 				+ "Selecciona una opción:");
-				opcion = sc.nextInt();
+			opcion = EntradaConsola.leerEntero(sc);
 				
 			switch(opcion) {
 				case 1:
@@ -33,7 +33,7 @@ public class GymAppMain {
 					sc.close();
 					break;
 				default:
-					System.out.println("Error, debes introducir una opcion del 1 al 3");
+					System.out.println("Introduce una opción del 1 al 3.");
 			}
 		}while(opcion != 3);
 		

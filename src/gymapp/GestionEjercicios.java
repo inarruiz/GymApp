@@ -8,29 +8,23 @@ public class GestionEjercicios {
 		int id;
 		String nombre, grupoMuscular;
 		System.out.println("ID del ejercicio:");
-		id = sc.nextInt();
-		while(id <= 0 || catalogo.buscar(id) != null) {
-			if(id <= 0) {
-				System.out.println("Error, el id no puede ser negativo o 0");
-			}
-			if(catalogo.buscar(id) != null) {
-				System.out.println("Error, ese id ya existe");
-			}
-			id = sc.nextInt();
+		id = EntradaConsola.leerIdPositivo(sc);
+		while (catalogo.buscar(id) != null) {
+			System.out.println("Ese ID ya existe. Introduce otro ID:");
+			id = EntradaConsola.leerIdPositivo(sc);
 		}
 
 		System.out.println("Nombre del ejercicio:");
-		sc.nextLine();
 		nombre = sc.nextLine();
 		while(nombre.isBlank()) {
-			System.out.println("El nombre no puede estar vacio");
+			System.out.println("El nombre no puede estar vacío.");
 			nombre = sc.nextLine();
 		}
 		
 		System.out.println("Que grupo muscular ejercita?");
 		grupoMuscular = sc.nextLine();
 		while(grupoMuscular.isBlank()) {
-			System.out.println("El grupo muscular no puede estar vacio");
+			System.out.println("El grupo muscular no puede estar vacío.");
 			grupoMuscular = sc.nextLine();
 		}
 		Ejercicio ejercicio1 = new Ejercicio(id,nombre,grupoMuscular);
@@ -45,12 +39,8 @@ public class GestionEjercicios {
 	public static void buscarEjercicio(Scanner sc, CatalogoEjercicios catalogo) {
 		int id;
 		Ejercicio e1;
-		System.out.println("Que ejercicio buscas?");
-		id = sc.nextInt();
-		while(id <= 0) {
-			System.out.println("Error,el id no puede ser negativo");
-			id = sc.nextInt();
-		}
+		System.out.println("¿Qué ejercicio buscas? Introduce su ID:");
+		id = EntradaConsola.leerIdPositivo(sc);
 		e1 = catalogo.buscar(id);
 		if(e1 == null) {
 			System.out.println("No se ha encontrado el ejercicio que buscas");
@@ -73,7 +63,7 @@ public class GestionEjercicios {
 					+ "6. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
-			opcion = sc.nextInt();
+			opcion = EntradaConsola.leerEntero(sc);
 			switch(opcion) {
 			case 1:
 				añadirEjercicio(sc, catalogo);
@@ -114,7 +104,7 @@ public class GestionEjercicios {
 				System.out.println("Volviendo al menu principal");
 				break;	
 			default:
-				System.out.println("Error, introduce una opcion del 1 al 5");
+				System.out.println("Introduce una opción del 1 al 6.");
 			}
 		}while(opcion != 6);
 		
@@ -127,8 +117,8 @@ public class GestionEjercicios {
 		boolean continuar = true;
 		Ejercicio ejercicio = null;
 		
-			System.out.println("Que ejercicio buscas?");
-			id = sc.nextInt();
+			System.out.println("¿Qué ejercicio buscas? Introduce su ID:");
+			id = EntradaConsola.leerIdPositivo(sc);
 			ejercicio = catalogo.buscar(id);
 			if(ejercicio == null) {
 			    continuar = false;
@@ -142,14 +132,13 @@ public class GestionEjercicios {
 					+ "4. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
-			opcion = sc.nextInt();
+			opcion = EntradaConsola.leerEntero(sc);
 			switch(opcion) {
 				case 1:
 					System.out.println("Que nombre le quieres poner?");
-					sc.nextLine();
 					nombre = sc.nextLine();
 					while(nombre.isBlank()) {
-						System.out.println("El nombre no puede estar vacio");
+						System.out.println("El nombre no puede estar vacío.");
 						nombre = sc.nextLine();
 					}
 					ejercicio.setNombre(nombre);
@@ -157,10 +146,9 @@ public class GestionEjercicios {
 					break;
 				case 2:
 					System.out.println("Que grupo muscular afecta?");
-					sc.nextLine();
 					grupoMuscular = sc.nextLine();
 					while(grupoMuscular.isBlank()) {
-						System.out.println("El grupo muscular no puede estar vacio");
+						System.out.println("El grupo muscular no puede estar vacío.");
 						grupoMuscular = sc.nextLine();
 					}
 					ejercicio.setGrupoMuscular(grupoMuscular);
@@ -168,17 +156,16 @@ public class GestionEjercicios {
 					break;
 				case 3:
 					System.out.println("Que nombre le quieres poner?");
-					sc.nextLine();
 					nombre = sc.nextLine();
 					while(nombre.isBlank()) {
-						System.out.println("El nombre no puede estar vacio");
+						System.out.println("El nombre no puede estar vacío.");
 						nombre = sc.nextLine();
 					}
 					ejercicio.setNombre(nombre);
 					System.out.println("Que grupo muscular afecta?");
 					grupoMuscular = sc.nextLine();
 					while(grupoMuscular.isBlank()) {
-						System.out.println("El grupo muscular no puede estar vacio");
+						System.out.println("El grupo muscular no puede estar vacío.");
 						grupoMuscular = sc.nextLine();
 					}
 					ejercicio.setGrupoMuscular(grupoMuscular);
@@ -187,7 +174,7 @@ public class GestionEjercicios {
 				case 4:
 					break;
 				default:
-					System.out.println("Error, introduce un numero del 1 al 4");
+					System.out.println("Introduce una opción del 1 al 4.");
 			}
 		}
 	}
@@ -196,8 +183,8 @@ public class GestionEjercicios {
 		int id;
 		String eliminar;
 		Ejercicio ejercicio = null;
-		System.out.println("Que ejercicio deseas eliminar?");
-		id = sc.nextInt();
+		System.out.println("¿Qué ejercicio deseas eliminar? Introduce su ID:");
+		id = EntradaConsola.leerIdPositivo(sc);
 		ejercicio = catalogo.buscar(id);
 		if(ejercicio == null) {
 		    System.out.println("Ejercicio no encontrado");

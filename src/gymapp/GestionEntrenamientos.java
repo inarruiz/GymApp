@@ -9,22 +9,16 @@ public class GestionEntrenamientos {
 		String nombre;
 		LocalDate fecha;
 		System.out.println("ID del entrenamiento:");
-		id = sc.nextInt();
-		while(id <= 0 || catalogo.buscar(id) != null) {
-			if(id <= 0) {
-				System.out.println("Error, el id no puede ser negativo o 0");
-			}
-			if(catalogo.buscar(id) != null) {
-				System.out.println("Error, ese id ya existe");
-			}
-			id = sc.nextInt();
+		id = EntradaConsola.leerIdPositivo(sc);
+		while (catalogo.buscar(id) != null) {
+			System.out.println("Ese ID ya existe. Introduce otro ID:");
+			id = EntradaConsola.leerIdPositivo(sc);
 		}
 
 		System.out.println("Nombre del entrenamiento:");
-		sc.nextLine();
 		nombre = sc.nextLine();
 		while(nombre.isBlank()) {
-			System.out.println("El nombre no puede estar vacio");
+			System.out.println("El nombre no puede estar vacío.");
 			nombre = sc.nextLine();
 		}
 		fecha = LocalDate.now();
@@ -41,12 +35,8 @@ public class GestionEntrenamientos {
 	public static void buscarEntrenamiento(Scanner sc, CatalogoEntrenamiento catalogo) {
 		int id;
 		Entrenamiento e1;
-		System.out.println("Que entrenamiento buscas?");
-		id = sc.nextInt();
-		while(id <= 0) {
-			System.out.println("Error,el id no puede ser negativo");
-			id = sc.nextInt();
-		}
+		System.out.println("¿Qué entrenamiento buscas? Introduce su ID:");
+		id = EntradaConsola.leerIdPositivo(sc);
 		e1 = catalogo.buscar(id);
 		if(e1 == null) {
 			System.out.println("No se ha encontrado el entrenamiento que buscas");
@@ -69,7 +59,7 @@ public class GestionEntrenamientos {
 					+ "6. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
-			opcion = sc.nextInt();
+			opcion = EntradaConsola.leerEntero(sc);
 			switch(opcion) {
 			case 1:
 				añadirEntrenamiento(sc, catalogo);
@@ -110,7 +100,7 @@ public class GestionEntrenamientos {
 				System.out.println("Volviendo al menu principal");
 				break;	
 			default:
-				System.out.println("Error, introduce una opcion del 1 al 6");
+				System.out.println("Introduce una opción del 1 al 6.");
 			}
 		}while(opcion != 6);
 		
@@ -121,12 +111,8 @@ public class GestionEntrenamientos {
 		String nombre;
 		Entrenamiento e1 = null;
 		
-			System.out.println("Que entrenamiento buscas?");
-			id = sc.nextInt();
-			while(id <= 0) {
-				System.out.println("Error,el id no puede ser negativo");
-				id = sc.nextInt();
-			}
+			System.out.println("¿Qué entrenamiento buscas? Introduce su ID:");
+			id = EntradaConsola.leerIdPositivo(sc);
 			e1 = catalogo.buscar(id);
 			
 			if(e1 == null) {
@@ -134,10 +120,9 @@ public class GestionEntrenamientos {
 			}
 			else {
 				System.out.println("Que nombre le quieres poner?");
-				sc.nextLine();
 				nombre = sc.nextLine();
 				while(nombre.isBlank()) {
-					System.out.println("El nombre no puede estar vacio");
+					System.out.println("El nombre no puede estar vacío.");
 					nombre = sc.nextLine();
 				}
 				e1.setNombre(nombre);
@@ -150,12 +135,8 @@ public class GestionEntrenamientos {
 		int id;
 		String eliminar;
 		Entrenamiento e1 = null;
-		System.out.println("Que entrenamiento deseas eliminar?");
-		id = sc.nextInt();
-		while(id <= 0) {
-			System.out.println("Error,el id no puede ser negativo");
-			id = sc.nextInt();
-		}
+		System.out.println("¿Qué entrenamiento deseas eliminar? Introduce su ID:");
+		id = EntradaConsola.leerIdPositivo(sc);
 		e1 = catalogo.buscar(id);
 		if(e1 == null) {
 		    System.out.println("Entrenamiento no encontrado");
