@@ -26,6 +26,13 @@ public class CatalogoEntrenamiento {
 		}
 	}
 	
+	public void mostrarResumen() {
+		for (Entrenamiento entrenamiento : entrenamientos) {
+			System.out.println("ID " + entrenamiento.getId() + " | " + entrenamiento.getNombre()
+					+ " | " + entrenamiento.getFecha());
+		}
+	}
+
 	public Entrenamiento buscar(int id) {
 		int pos = -1;
 		boolean encontrado = false;

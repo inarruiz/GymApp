@@ -32,9 +32,17 @@ public class EjercicioEntrenamiento {
 		aSerie.add(serie);
 	}
 	
+	public int obtenerCantidadSeries() {
+		return aSerie.size();
+	}
+
 	public void mostrarSeries() {
-		for(int i = 0; i < aSerie.size();i++) {
-			System.out.println(aSerie.get(i));
+		System.out.println(orden + ". " + ejercicio.getNombre());
+		if (aSerie.isEmpty()) {
+			System.out.println("Este ejercicio todavía no tiene series registradas.");
+		}
+		for (Serie serie : aSerie) {
+			serie.mostrar();
 		}
 	}
 

@@ -8,6 +8,7 @@ import gymapp.catalogo.CatalogoEntrenamiento;
 import gymapp.modelo.Ejercicio;
 import gymapp.modelo.EjercicioEntrenamiento;
 import gymapp.modelo.Entrenamiento;
+import gymapp.modelo.Serie;
 
 public class GestionEntrenamientos {
 	public static void añadirEntrenamiento(Scanner sc, CatalogoEntrenamiento catalogo) {
@@ -62,12 +63,8 @@ public class GestionEntrenamientos {
 			return;
 		}
 
-		catalogoEntrenamientos.mostrarEntrenamiento();
-		System.out.println("Introduce el ID del entrenamiento:");
-		int idEntrenamiento = EntradaConsola.leerIdPositivo(sc);
-		Entrenamiento entrenamiento = catalogoEntrenamientos.buscar(idEntrenamiento);
+		Entrenamiento entrenamiento = seleccionarEntrenamiento(sc, catalogoEntrenamientos);
 		if (entrenamiento == null) {
-			System.out.println("Entrenamiento no encontrado.");
 			return;
 		}
 
@@ -87,6 +84,78 @@ public class GestionEntrenamientos {
 		System.out.println(entrenamiento);
 	}
 
+	private static Entrenamiento seleccionarEntrenamiento(Scanner sc, CatalogoEntrenamiento catalogo) {
+		if (catalogo.obtenerCantidadEntrenamiento() == 0) {
+			System.out.println("Primero debes añadir un entrenamiento.");
+			return null;
+		}
+		catalogo.mostrarResumen();
+		System.out.println("Introduce el ID del entrenamiento:");
+		int id = EntradaConsola.leerIdPositivo(sc);
+		Entrenamiento entrenamiento = catalogo.buscar(id);
+		if (entrenamiento == null) {
+			System.out.println("Entrenamiento no encontrado.");
+		}
+		return entrenamiento;
+	}
+
+	private static EjercicioEntrenamiento seleccionarEjercicio(Scanner sc, CatalogoEntrenamiento catalogo) {
+		Entrenamiento entrenamiento = seleccionarEntrenamiento(sc, catalogo);
+		if (entrenamiento == null) {
+			return null;
+		}
+		if (entrenamiento.getEjercicios().isEmpty()) {
+			System.out.println("Este entrenamiento todavía no tiene ejercicios.");
+			return null;
+		}
+
+		for (EjercicioEntrenamiento ejercicio : entrenamiento.getEjercicios()) {
+			System.out.println(ejercicio.getOrden() + ". " + ejercicio.getEjercicio().getNombre());
+		}
+		System.out.println("Introduce la posición del ejercicio en el entrenamiento:");
+		int posicion = EntradaConsola.leerEntero(sc);
+		while (posicion < 1 || posicion > entrenamiento.getEjercicios().size()) {
+			System.out.println("Introduce una posición del 1 al " + entrenamiento.getEjercicios().size() + ":");
+			posicion = EntradaConsola.leerEntero(sc);
+		}
+		return entrenamiento.getEjercicios().get(posicion - 1);
+	}
+
+	public static void registrarSerie(Scanner sc, CatalogoEntrenamiento catalogo) {
+		EjercicioEntrenamiento ejercicio = seleccionarEjercicio(sc, catalogo);
+		if (ejercicio == null) {
+			return;
+		}
+
+		System.out.println("Peso en kg:");
+		double peso = EntradaConsola.leerPeso(sc);
+		System.out.println("Número de repeticiones:");
+		int repeticiones = EntradaConsola.leerEntero(sc);
+		while (repeticiones <= 0) {
+			System.out.println("Introduce al menos una repetición:");
+			repeticiones = EntradaConsola.leerEntero(sc);
+		}
+		System.out.println("Tiempo de descanso en segundos:");
+		int descanso = EntradaConsola.leerEntero(sc);
+		while (descanso < 0) {
+			System.out.println("Introduce un descanso igual o mayor que cero:");
+			descanso = EntradaConsola.leerEntero(sc);
+		}
+
+		int numero = ejercicio.obtenerCantidadSeries() + 1;
+		Serie serie = new Serie(numero, peso, repeticiones, descanso);
+		ejercicio.añadirSerie(serie);
+		System.out.println("Serie registrada correctamente.");
+		ejercicio.mostrarSeries();
+	}
+
+	public static void consultarSeries(Scanner sc, CatalogoEntrenamiento catalogo) {
+		EjercicioEntrenamiento ejercicio = seleccionarEjercicio(sc, catalogo);
+		if (ejercicio != null) {
+			ejercicio.mostrarSeries();
+		}
+	}
+
 	public static void gestionarEntrenamientos(Scanner sc, CatalogoEntrenamiento catalogo,
 			CatalogoEjercicios catalogoEjercicios) {
 		int opcion = 0;
@@ -99,7 +168,9 @@ public class GestionEntrenamientos {
 					+ "4. Editar nombre del entrenamiento\r\n"
 					+ "5. Eliminar entrenamiento\r\n"
 					+ "6. Añadir ejercicio a un entrenamiento\r\n"
-					+ "7. Volver\r\n"
+					+ "7. Registrar serie\r\n"
+					+ "8. Consultar series\r\n"
+					+ "9. Volver\r\n"
 					+ "\r\n"
 					+ "Selecciona una opción:");
 			opcion = EntradaConsola.leerEntero(sc);
@@ -143,12 +214,18 @@ public class GestionEntrenamientos {
 				añadirEjercicioAEntrenamiento(sc, catalogo, catalogoEjercicios);
 				break;
 			case 7:
+				registrarSerie(sc, catalogo);
+				break;
+			case 8:
+				consultarSeries(sc, catalogo);
+				break;
+			case 9:
 				System.out.println("Volviendo al menú principal");
 				break;	
 			default:
-				System.out.println("Introduce una opción del 1 al 7.");
+				System.out.println("Introduce una opción del 1 al 9.");
 			}
-		}while(opcion != 7);
+		}while(opcion != 9);
 		
 	}
 	

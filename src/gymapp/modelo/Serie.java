@@ -50,10 +50,12 @@ public class Serie {
 	}
 	
 	public void mostrar() {
-		System.out.println("Numero de serie: " + numero);
-		System.out.println("Peso: " + peso + " kg");
-		System.out.println("Repeticiones: " + repeticiones);
-		System.out.println("Tiempo de descanso: " + tiempoDescanso + " s");
+		String unidad = "repeticiones";
+		if (repeticiones == 1) {
+			unidad = "repetición";
+		}
+		System.out.println("Serie " + numero + " | " + peso + " kg | " + repeticiones
+				+ " " + unidad + " | Descanso: " + tiempoDescanso + " s");
 	}
 	
 
