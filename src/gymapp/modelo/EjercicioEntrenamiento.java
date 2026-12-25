@@ -36,6 +36,17 @@ public class EjercicioEntrenamiento {
 		return aSerie.size();
 	}
 
+	public Serie obtenerSerie(int numero) {
+		return aSerie.get(numero - 1);
+	}
+
+	public void eliminarSerie(Serie serie) {
+		aSerie.remove(serie);
+		for (int i = 0; i < aSerie.size(); i++) {
+			aSerie.get(i).setNumero(i + 1);
+		}
+	}
+
 	public void mostrarSeries() {
 		System.out.println(orden + ". " + ejercicio.getNombre());
 		if (aSerie.isEmpty()) {

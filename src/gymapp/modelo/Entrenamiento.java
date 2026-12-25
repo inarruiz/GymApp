@@ -48,9 +48,33 @@ public class Entrenamiento {
 		ejercicios.add(ejercicio);
 	}
 	
-	public void mostrarEjercicios(){
-		for(EjercicioEntrenamiento ejercicio : ejercicios) {
-			System.out.println(ejercicio);
+	public void eliminarEjercicio(EjercicioEntrenamiento ejercicio) {
+		ejercicios.remove(ejercicio);
+		actualizarOrden();
+	}
+
+	public void moverEjercicio(EjercicioEntrenamiento ejercicio, int nuevaPosicion) {
+		if (nuevaPosicion < 1 || nuevaPosicion > ejercicios.size() || !ejercicios.contains(ejercicio)) {
+			return;
+		}
+		ejercicios.remove(ejercicio);
+		ejercicios.add(nuevaPosicion - 1, ejercicio);
+		actualizarOrden();
+	}
+
+	private void actualizarOrden() {
+		for (int i = 0; i < ejercicios.size(); i++) {
+			ejercicios.get(i).setOrden(i + 1);
+		}
+	}
+
+	public void mostrarEjercicios() {
+		if (ejercicios.isEmpty()) {
+			System.out.println("Este entrenamiento todavía no tiene ejercicios.");
+		}
+		for (EjercicioEntrenamiento ejercicio : ejercicios) {
+			System.out.println(ejercicio.getOrden() + ". " + ejercicio.getEjercicio().getNombre()
+					+ " | Series: " + ejercicio.obtenerCantidadSeries());
 		}
 	}
 

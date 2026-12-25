@@ -14,6 +14,45 @@ public class EntradaConsola {
 		return numero;
 	}
 
+	public static int leerEnRango(Scanner sc, int maximo) {
+		int numero = leerEntero(sc);
+		while (numero < 1 || numero > maximo) {
+			System.out.println("Introduce un número del 1 al " + maximo + ":");
+			numero = leerEntero(sc);
+		}
+		return numero;
+	}
+
+	public static boolean confirmarEliminacion(Scanner sc) {
+		String respuesta = sc.nextLine().trim();
+		while (!respuesta.equalsIgnoreCase("si") && !respuesta.equalsIgnoreCase("sí")
+				&& !respuesta.equalsIgnoreCase("no")) {
+			System.out.println("Introduce sí o no:");
+			respuesta = sc.nextLine().trim();
+		}
+		return !respuesta.equalsIgnoreCase("no");
+	}
+
+	public static int leerRepeticiones(Scanner sc) {
+		System.out.println("Número de repeticiones:");
+		int repeticiones = leerEntero(sc);
+		while (repeticiones <= 0) {
+			System.out.println("Introduce al menos una repetición:");
+			repeticiones = leerEntero(sc);
+		}
+		return repeticiones;
+	}
+
+	public static int leerDescanso(Scanner sc) {
+		System.out.println("Tiempo de descanso en segundos:");
+		int descanso = leerEntero(sc);
+		while (descanso < 0) {
+			System.out.println("Introduce un descanso igual o mayor que cero:");
+			descanso = leerEntero(sc);
+		}
+		return descanso;
+	}
+
 	public static double leerPeso(Scanner sc) {
 		while (true) {
 			String texto = sc.nextLine().trim().replace(',', '.');
