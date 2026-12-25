@@ -152,6 +152,8 @@ function mostrarEntrenamiento(id) {
 }
 
 function mostrarDatos(datos, idSeleccionado) {
+    document.body.classList.toggle("vista-previa", datos.vistaPrevia === true);
+    document.getElementById("aviso-prueba").hidden = !datos.vistaPrevia;
     entrenamientos = datos.entrenamientos;
     catalogo = datos.catalogo;
     version = datos.version;

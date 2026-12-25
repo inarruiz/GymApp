@@ -1,0 +1,49 @@
+{
+    "vistaPrevia": true,
+    "version": 1,
+    "catalogo": [],
+    "entrenamientos": [
+        {
+            "id": 1,
+            "nombre": "Torso",
+            "fecha": "2026-12-23",
+            "ejercicios": [
+                {
+                    "orden": 1,
+                    "nombre": "Press banca",
+                    "numeroSuperset": 1,
+                    "series": [
+                        { "numero": 1, "peso": 60, "repeticiones": 10, "descanso": 0 },
+                        { "numero": 2, "peso": 62.5, "repeticiones": 8, "descanso": 0 }
+                    ]
+                },
+                {
+                    "orden": 2,
+                    "nombre": "Remo con barra",
+                    "numeroSuperset": 1,
+                    "series": [
+                        { "numero": 1, "peso": 50, "repeticiones": 10, "descanso": 90 },
+                        { "numero": 2, "peso": 52.5, "repeticiones": 8, "descanso": 90 }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "nombre": "Pierna",
+            "fecha": "2026-12-21",
+            "ejercicios": [
+                {
+                    "orden": 1,
+                    "nombre": "Sentadilla",
+                    "numeroSuperset": 0,
+                    "series": [
+                        { "numero": 1, "peso": 75, "repeticiones": 10, "descanso": 90 },
+                        { "numero": 2, "peso": 80, "repeticiones": 8, "descanso": 120 }
+                    ]
+                },
+                { "orden": 2, "nombre": "Zancadas", "numeroSuperset": 0, "series": [] }
+            ]
+        }
+    ]
+}
