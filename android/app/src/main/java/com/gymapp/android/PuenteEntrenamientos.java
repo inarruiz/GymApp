@@ -86,11 +86,54 @@ public class PuenteEntrenamientos {
             }
             return ejercicios.crearEjercicio(nombre, grupoMuscular);
         }
+        return buscarEjercicioDelCatalogo(idEjercicio);
+    }
+
+    private Ejercicio buscarEjercicioDelCatalogo(int idEjercicio) {
         Ejercicio ejercicio = ejercicios.buscar(idEjercicio);
         if (ejercicio == null) {
             throw new IllegalArgumentException("El ejercicio no está en el catálogo.");
         }
         return ejercicio;
+    }
+
+    @JavascriptInterface
+    public String editarEjercicio(int idEntrenamiento, int posicion, int idEjercicio, int nuevaPosicion) {
+        try {
+            Entrenamiento entrenamiento = buscarEntrenamiento(idEntrenamiento);
+            EjercicioEntrenamiento ejercicio = entrenamiento.obtenerEjercicio(posicion);
+            Ejercicio sustituto = null;
+            if (idEjercicio != 0) {
+                sustituto = buscarEjercicioDelCatalogo(idEjercicio);
+            }
+            if (!entrenamiento.moverEjercicio(ejercicio, nuevaPosicion)) {
+                return JsonEntrenamientos.error("Elige una posición válida que no separe un superset.");
+            }
+            if (sustituto != null) {
+                ejercicio.setEjercicio(sustituto);
+            }
+            baseDatos.editarEjercicio(entrenamiento, ejercicio, posicion != nuevaPosicion);
+            return respuesta(idEntrenamiento);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
+    public String eliminarEjercicio(int idEntrenamiento, int posicion) {
+        try {
+            Entrenamiento entrenamiento = buscarEntrenamiento(idEntrenamiento);
+            EjercicioEntrenamiento ejercicio = entrenamiento.obtenerEjercicio(posicion);
+            entrenamiento.eliminarEjercicio(ejercicio);
+            baseDatos.eliminarEjercicio(entrenamiento, ejercicio);
+            return respuesta(idEntrenamiento);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
     }
 
     @JavascriptInterface

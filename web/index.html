@@ -79,7 +79,10 @@
                 <tbody></tbody>
             </table>
             <p class="vacio" hidden>Este ejercicio todavía no tiene series registradas.</p>
-            <button type="button" class="anadir-serie">+ Registrar serie</button>
+            <div class="acciones-ejercicio">
+                <button type="button" class="editar-ejercicio" hidden>Editar ejercicio</button>
+                <button type="button" class="anadir-serie">+ Registrar serie</button>
+            </div>
         </details>
     </template>
 
@@ -112,6 +115,17 @@
                 <input name="grupoMuscular" required maxlength="60" placeholder="Ej. Pecho">
             </label>
         </fieldset>
+    </template>
+    <template id="form-editar-ejercicio">
+        <label>Ejercicio del catálogo
+            <select name="ejercicio"><option value="0">Mantener el actual</option></select>
+        </label>
+        <p>Al cambiar de ejercicio se conservan las series de esta sesión.</p>
+        <label>Posición en el entrenamiento
+            <select name="nuevaPosicion"></select>
+        </label>
+        <p class="aviso-superset" hidden>Deshaz el superset antes de mover este ejercicio.</p>
+        <button type="button" class="eliminar">Eliminar ejercicio</button>
     </template>
     <template id="form-serie">
         <label>Peso (kg)

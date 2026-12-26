@@ -94,6 +94,11 @@ function crearEjercicio(ejercicio) {
         }
     }
     detalle.addEventListener("toggle", actualizarBoton);
+    if (android) {
+        const editar = detalle.querySelector(".editar-ejercicio");
+        editar.hidden = false;
+        editar.addEventListener("click", () => editarEjercicio(ejercicio));
+    }
     detalle.querySelector(".anadir-serie").addEventListener("click", () => abrirSerie(ejercicio));
     return detalle;
 }
@@ -239,13 +244,17 @@ function agregarCampo(nombre, valor) {
     campos.append(campo);
 }
 
+function añadirOpcionesCatalogo(opciones) {
+    for (const ejercicio of catalogo) {
+        opciones.add(new Option(ejercicio.nombre + " · " + ejercicio.grupoMuscular, ejercicio.id));
+    }
+}
+
 function abrirEjercicio() {
     abrirFormulario("Añadir ejercicio", "ejercicios", "Añadir", "form-ejercicio");
     const opciones = formulario.elements.ejercicio;
     const nuevo = document.getElementById("nuevo-ejercicio");
-    for (const ejercicio of catalogo) {
-        opciones.add(new Option(ejercicio.nombre + " · " + ejercicio.grupoMuscular, ejercicio.id));
-    }
+    añadirOpcionesCatalogo(opciones);
     function mostrarCampos() {
         nuevo.hidden = opciones.value !== "0";
         nuevo.disabled = nuevo.hidden;
@@ -256,6 +265,39 @@ function abrirEjercicio() {
     }
     mostrarCampos();
     dialogo.showModal();
+}
+
+function editarEjercicio(ejercicio) {
+    abrirFormulario(ejercicio.orden + ". " + ejercicio.nombre, "editar-ejercicio",
+        "Guardar cambios", "form-editar-ejercicio");
+    agregarCampo("posicion", ejercicio.orden);
+    añadirOpcionesCatalogo(formulario.elements.ejercicio);
+    const sesion = entrenamientos.find(sesion => sesion.id === Number(selector.value));
+    const posiciones = formulario.elements.nuevaPosicion;
+    for (const destino of sesion.ejercicios) {
+        const opcion = new Option(destino.orden, destino.orden);
+        // Al bajar se inserta después del destino y al subir se inserta antes.
+        if (destino.numeroSuperset !== 0) {
+            const vecino = destino.orden > ejercicio.orden ? destino.orden + 1 : destino.orden - 1;
+            opcion.disabled = sesion.ejercicios[vecino - 1]?.numeroSuperset === destino.numeroSuperset;
+        }
+        posiciones.add(opcion);
+    }
+    posiciones.value = ejercicio.orden;
+    posiciones.disabled = ejercicio.numeroSuperset !== 0 || sesion.ejercicios.length === 1;
+    campos.querySelector(".aviso-superset").hidden = ejercicio.numeroSuperset === 0;
+    campos.querySelector(".eliminar").addEventListener("click", () => confirmarEliminarEjercicio(ejercicio));
+    dialogo.showModal();
+}
+
+function confirmarEliminarEjercicio(ejercicio) {
+    abrirFormulario("¿Eliminar " + ejercicio.orden + ". " + ejercicio.nombre + "?",
+        "eliminar-ejercicio", "Confirmar eliminación");
+    campos.textContent = "Se eliminará este ejercicio del entrenamiento junto con sus series.";
+    if (ejercicio.numeroSuperset !== 0) {
+        campos.textContent += " Se deshará el superset y el otro ejercicio conservará sus series.";
+    }
+    agregarCampo("posicion", ejercicio.orden);
 }
 
 function abrirSerie(ejercicio, serie) {
@@ -273,7 +315,7 @@ function abrirSerie(ejercicio, serie) {
         agregarCampo("numero", numero);
         const eliminar = document.createElement("button");
         eliminar.type = "button";
-        eliminar.className = "eliminar-serie";
+        eliminar.className = "eliminar";
         eliminar.textContent = "Eliminar serie";
         eliminar.addEventListener("click", () => confirmarEliminacion(ejercicio, serie));
         campos.append(eliminar);
@@ -312,6 +354,11 @@ function guardarEnAndroid(ruta, datos) {
         case "ejercicios":
             return android.agregarEjercicio(id, Number(datos.get("ejercicio")),
                 datos.get("nombre"), datos.get("grupoMuscular"));
+        case "editar-ejercicio":
+            return android.editarEjercicio(id, Number(datos.get("posicion")), Number(datos.get("ejercicio")),
+                Number(datos.get("nuevaPosicion") || datos.get("posicion")));
+        case "eliminar-ejercicio":
+            return android.eliminarEjercicio(id, Number(datos.get("posicion")));
         case "series":
             return android.registrarSerie(id, Number(datos.get("posicion")), datos.get("peso"),
                 datos.get("repeticiones"), datos.get("descanso"));
@@ -354,8 +401,9 @@ async function guardarCambios(evento) {
         }
         dialogo.close();
         mostrarDatos(resultado.datos, resultado.id);
-        if (datos.has("posicion")) {
-            lista.querySelectorAll("details")[Number(datos.get("posicion")) - 1].scrollIntoView({ block: "nearest" });
+        if (datos.has("posicion") && ruta !== "eliminar-ejercicio") {
+            const posicion = Number(datos.get("nuevaPosicion") || datos.get("posicion"));
+            lista.querySelectorAll("details")[posicion - 1].scrollIntoView({ block: "nearest" });
         }
     } catch (error) {
         errorFormulario.textContent = android

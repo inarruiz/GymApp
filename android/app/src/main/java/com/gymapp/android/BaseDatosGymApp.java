@@ -125,6 +125,37 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
         ids.put(ejercicio, id);
     }
 
+    public void editarEjercicio(Entrenamiento sesion, EjercicioEntrenamiento ejercicio, boolean cambioOrden) {
+        SQLiteDatabase db = getWritableDatabase();
+        Ejercicio copia = ejercicio.getEjercicio();
+        db.beginTransaction();
+        try {
+            db.execSQL("UPDATE ejercicios_entrenamiento SET ejercicio_id = ?, nombre = ?, grupo_muscular = ? "
+                            + "WHERE id = ?",
+                    new Object[] {copia.getId(), copia.getNombre(), copia.getGrupoMuscular(), ids.get(ejercicio)});
+            if (cambioOrden) {
+                actualizarOrden(db, sesion);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void eliminarEjercicio(Entrenamiento sesion, EjercicioEntrenamiento ejercicio) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            // ON DELETE CASCADE elimina las series de esta aparición.
+            db.execSQL("DELETE FROM ejercicios_entrenamiento WHERE id = ?", new Object[] {ids.get(ejercicio)});
+            actualizarOrden(db, sesion);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        ids.remove(ejercicio);
+    }
+
     public void guardarSerie(EjercicioEntrenamiento ejercicio, Serie serie) {
         getWritableDatabase().execSQL("INSERT INTO series "
                         + "(ejercicio_entrenamiento_id, numero, peso, repeticiones, descanso) VALUES (?, ?, ?, ?, ?)",
@@ -161,16 +192,21 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
-            // Libera las posiciones antes de reasignarlas sin romper la restricción UNIQUE.
-            db.execSQL("UPDATE ejercicios_entrenamiento SET orden = orden + ? WHERE entrenamiento_id = ?",
-                    new Object[] {sesion.getEjercicios().size(), sesion.getId()});
-            for (EjercicioEntrenamiento ejercicio : sesion.getEjercicios()) {
-                db.execSQL("UPDATE ejercicios_entrenamiento SET orden = ?, superset = ? WHERE id = ?",
-                        new Object[] {ejercicio.getOrden(), ejercicio.getNumeroSuperset(), ids.get(ejercicio)});
-            }
+            actualizarOrden(db, sesion);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
+        }
+    }
+
+    private void actualizarOrden(SQLiteDatabase db, Entrenamiento sesion) {
+        // Tras borrar un ejercicio, la última posición antigua puede ser una más que el tamaño actual.
+        int desplazamiento = sesion.getEjercicios().size() + 1;
+        db.execSQL("UPDATE ejercicios_entrenamiento SET orden = orden + ? WHERE entrenamiento_id = ?",
+                new Object[] {desplazamiento, sesion.getId()});
+        for (EjercicioEntrenamiento ejercicio : sesion.getEjercicios()) {
+            db.execSQL("UPDATE ejercicios_entrenamiento SET orden = ?, superset = ? WHERE id = ?",
+                    new Object[] {ejercicio.getOrden(), ejercicio.getNumeroSuperset(), ids.get(ejercicio)});
         }
     }
 }

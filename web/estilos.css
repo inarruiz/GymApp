@@ -53,7 +53,7 @@ button { background: none; border: 0; padding: 0; }
     gap: 12px;
     align-items: center;
 }
-.primario, #actualizar, #agrupar, .anadir-serie, .deshacer {
+.primario, #actualizar, #agrupar, .anadir-serie, .editar-ejercicio, .deshacer {
     min-height: 44px;
     font-weight: 600;
     border-radius: 10px;
@@ -70,12 +70,10 @@ button:disabled { opacity: .65; cursor: wait; }
     margin-top: 18px;
 }
 #agrupar { background: white; border: 1px solid var(--linea); }
-.anadir-serie {
-    display: block;
-    width: calc(100% - 46px);
-    margin: 0 23px 18px;
-    background: #f0f3f4;
-}
+.acciones-ejercicio { display: flex; gap: 10px; margin: 0 23px 18px; }
+.acciones-ejercicio button { flex: 1; padding-inline: 6px; }
+.editar-ejercicio { border: 1px solid var(--linea); }
+.anadir-serie { background: #f0f3f4; }
 .anadir-serie:hover, #agrupar:hover { background: #e6eaec; }
 .deshacer { margin-left: auto; padding: 0 6px; color: #3a5918; }
 #estado {
@@ -240,15 +238,15 @@ th:last-child { border-radius: 0 8px 8px 0; }
 td { padding: 10px 16px; font-weight: 500; }
 tr + tr { border-top: 1px solid #edf0f1; }
 td:first-child { color: var(--secundario); }
-.editar-serie, .eliminar-serie {
+.editar-serie, .eliminar {
     min-height: 44px;
     font-weight: 600;
     font-size: 14px;
 }
 .editar-serie { color: #355819; padding: 0 4px; }
 .android td { padding-block: 0; }
-.eliminar-serie { color: #a32929; }
-#formulario[data-ruta="eliminar-serie"] #guardar { background: #a32929; color: white; }
+.eliminar { color: #a32929; }
+#formulario[data-ruta^="eliminar-"] #guardar { background: #a32929; color: white; }
 dialog h2 { overflow-wrap: anywhere; }
 .vacio { padding: 0 23px 22px; color: var(--secundario); font-size: 15px; }
 
@@ -309,7 +307,8 @@ fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
         margin-top: 8px;
     }
     .acciones-sesion button { flex: 1; padding: 10px 6px; }
-    .anadir-serie { width: calc(100% - 30px); margin: 0 15px 15px; }
+    .acciones-ejercicio { margin: 0 15px 15px; gap: 8px; }
+    .acciones-ejercicio button { font-size: 13px; }
     dialog { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; padding: 20px; }
     main { padding-bottom: 12px; }
     .resumen {
