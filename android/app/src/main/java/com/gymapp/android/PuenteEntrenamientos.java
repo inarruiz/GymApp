@@ -4,6 +4,9 @@ import android.content.Context;
 import android.database.SQLException;
 import android.webkit.JavascriptInterface;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
 import gymapp.catalogo.CatalogoEjercicios;
 import gymapp.catalogo.CatalogoEntrenamiento;
 import gymapp.modelo.Ejercicio;
@@ -47,16 +50,61 @@ public class PuenteEntrenamientos {
 
     @JavascriptInterface
     public String crearEntrenamiento(String nombre) {
-        if (nombre == null || nombre.trim().isEmpty() || nombre.length() > 80) {
-            return "{\"error\":\"Introduce un nombre de entre 1 y 80 caracteres.\"}";
-        }
         try {
+            validarNombre(nombre);
             cargarDatos();
             int id = catalogo.crearEntrenamiento(nombre);
             baseDatos.guardarEntrenamiento(catalogo.buscar(id));
             return respuesta(id);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
         } catch (SQLException error) {
             return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
+    public String editarEntrenamiento(int id, String nombre, String fecha) {
+        try {
+            validarNombre(nombre);
+            if (fecha == null || fecha.length() != 10) {
+                return JsonEntrenamientos.error("Introduce una fecha válida.");
+            }
+            LocalDate dia = LocalDate.parse(fecha);
+            if (dia.getYear() < 1) {
+                return JsonEntrenamientos.error("Introduce una fecha válida.");
+            }
+            Entrenamiento sesion = buscarEntrenamiento(id);
+            sesion.setNombre(nombre.trim());
+            sesion.setFecha(dia);
+            baseDatos.editarEntrenamiento(sesion);
+            return respuesta(id);
+        } catch (DateTimeParseException error) {
+            return JsonEntrenamientos.error("Introduce una fecha válida.");
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
+    public String eliminarEntrenamiento(int id) {
+        try {
+            Entrenamiento sesion = buscarEntrenamiento(id);
+            baseDatos.eliminarEntrenamiento(sesion);
+            catalogo.eliminarEntrenamiento(sesion);
+            return respuesta(0);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    private void validarNombre(String nombre) {
+        if (nombre == null || nombre.trim().isEmpty() || nombre.length() > 80) {
+            throw new IllegalArgumentException("Introduce un nombre de entre 1 y 80 caracteres.");
         }
     }
 
@@ -78,9 +126,7 @@ public class PuenteEntrenamientos {
 
     private Ejercicio seleccionarEjercicio(int idEjercicio, String nombre, String grupoMuscular) {
         if (idEjercicio == 0) {
-            if (nombre == null || nombre.trim().isEmpty() || nombre.length() > 80) {
-                throw new IllegalArgumentException("Introduce un nombre de entre 1 y 80 caracteres.");
-            }
+            validarNombre(nombre);
             if (grupoMuscular == null || grupoMuscular.trim().isEmpty() || grupoMuscular.length() > 60) {
                 throw new IllegalArgumentException("Introduce un grupo muscular de entre 1 y 60 caracteres.");
             }

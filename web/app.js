@@ -244,6 +244,37 @@ function agregarCampo(nombre, valor) {
     campos.append(campo);
 }
 
+function editarEntrenamiento() {
+    const sesion = entrenamientos.find(sesion => sesion.id === Number(selector.value));
+    abrirFormulario("Editar entrenamiento", "editar-entrenamiento", "Guardar cambios", "form-entrenamiento");
+    formulario.elements.nombre.value = sesion.nombre;
+    const fecha = formulario.elements.fecha;
+    fecha.closest("label").hidden = false;
+    fecha.disabled = false;
+    fecha.value = sesion.fecha;
+    const eliminar = campos.querySelector(".eliminar");
+    eliminar.hidden = false;
+    eliminar.addEventListener("click", () => confirmarEliminarEntrenamiento(sesion));
+    dialogo.showModal();
+}
+
+function confirmarEliminarEntrenamiento(sesion) {
+    abrirFormulario("¿Eliminar entrenamiento?", "eliminar-entrenamiento", "Confirmar eliminación");
+    const resumen = document.createElement("p");
+    resumen.textContent = sesion.nombre + " · " + mostrarFecha(sesion.fecha);
+    const aviso = document.createElement("p");
+    const ejercicios = sesion.ejercicios.length;
+    const series = contarSeries(sesion.ejercicios);
+    aviso.textContent = "Se eliminará esta sesión con " + ejercicios + " " + etiquetaCantidad(ejercicios, "ejercicio")
+        + " y " + series + " " + etiquetaCantidad(series, "serie") + ". Esta acción es irreversible.";
+    const cancelar = document.createElement("button");
+    cancelar.type = "button";
+    cancelar.className = "cancelar";
+    cancelar.textContent = "Cancelar";
+    cancelar.addEventListener("click", () => dialogo.close());
+    campos.append(resumen, aviso, cancelar);
+}
+
 function añadirOpcionesCatalogo(opciones) {
     for (const ejercicio of catalogo) {
         opciones.add(new Option(ejercicio.nombre + " · " + ejercicio.grupoMuscular, ejercicio.id));
@@ -351,6 +382,10 @@ function guardarEnAndroid(ruta, datos) {
     switch (ruta) {
         case "entrenamientos":
             return android.crearEntrenamiento(datos.get("nombre"));
+        case "editar-entrenamiento":
+            return android.editarEntrenamiento(id, datos.get("nombre"), datos.get("fecha"));
+        case "eliminar-entrenamiento":
+            return android.eliminarEntrenamiento(id);
         case "ejercicios":
             return android.agregarEjercicio(id, Number(datos.get("ejercicio")),
                 datos.get("nombre"), datos.get("grupoMuscular"));
@@ -438,6 +473,9 @@ document.getElementById("cerrar").addEventListener("click", () => dialogo.close(
 formulario.addEventListener("submit", guardarCambios);
 if (android) {
     document.body.classList.add("android");
+    const editar = document.getElementById("editar-entrenamiento");
+    editar.hidden = false;
+    editar.addEventListener("click", editarEntrenamiento);
     document.getElementById("sin-ejercicios").textContent = "Pulsa + Ejercicio para añadir el primero de esta sesión.";
 }
 cargarEntrenamientos();

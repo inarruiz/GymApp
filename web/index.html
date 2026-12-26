@@ -30,7 +30,10 @@
 
         <article aria-labelledby="nombre" hidden>
             <header class="resumen" aria-live="polite">
-                <time id="fecha"></time>
+                <div class="cabecera-sesion">
+                    <time id="fecha"></time>
+                    <button id="editar-entrenamiento" type="button" aria-label="Editar entrenamiento" hidden>Editar</button>
+                </div>
                 <h1 id="nombre"></h1>
                 <div id="totales"></div>
             </header>
@@ -102,6 +105,10 @@
         <label>Nombre del entrenamiento
             <input name="nombre" required maxlength="80" placeholder="Ej. Torso" autofocus>
         </label>
+        <label hidden>Fecha del entrenamiento
+            <input name="fecha" type="date" min="0001-01-01" max="9999-12-31" required disabled>
+        </label>
+        <button type="button" class="eliminar" hidden>Eliminar entrenamiento</button>
     </template>
     <template id="form-ejercicio">
         <label>Ejercicio del catálogo

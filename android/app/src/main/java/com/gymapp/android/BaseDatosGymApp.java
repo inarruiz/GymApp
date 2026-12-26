@@ -100,6 +100,19 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
                 new Object[] {sesion.getId(), sesion.getNombre(), sesion.getFecha().toString()});
     }
 
+    public void editarEntrenamiento(Entrenamiento sesion) {
+        getWritableDatabase().execSQL("UPDATE entrenamientos SET nombre = ?, fecha = ? WHERE id = ?",
+                new Object[] {sesion.getNombre(), sesion.getFecha().toString(), sesion.getId()});
+    }
+
+    public void eliminarEntrenamiento(Entrenamiento sesion) {
+        // SQLite elimina en cascada los ejercicios de la sesión y sus series.
+        getWritableDatabase().execSQL("DELETE FROM entrenamientos WHERE id = ?", new Object[] {sesion.getId()});
+        for (EjercicioEntrenamiento ejercicio : sesion.getEjercicios()) {
+            ids.remove(ejercicio);
+        }
+    }
+
     public void guardarEjercicio(Entrenamiento sesion, EjercicioEntrenamiento ejercicio, boolean nuevo) {
         SQLiteDatabase db = getWritableDatabase();
         Ejercicio copia = ejercicio.getEjercicio();
