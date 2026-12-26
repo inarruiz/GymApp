@@ -12,7 +12,8 @@
         <div class="contenedor">
             <div class="marca"><span class="logo" aria-hidden="true"></span>GymApp</div>
             <div class="acciones">
-                <span id="aviso-local" hidden>En el móvil</span>
+                <button type="button" id="abrir-catalogo" hidden>Catálogo</button>
+                <button type="button" id="nuevo-catalogo" class="primario" hidden>+ Ejercicio</button>
                 <button type="button" id="actualizar">Actualizar</button>
                 <button type="button" id="nuevo" class="primario" disabled>+ Entrenamiento</button>
             </div>
@@ -21,6 +22,11 @@
 
     <main class="contenedor">
         <p id="estado" role="status">Cargando entrenamientos…</p>
+        <section id="catalogo" aria-labelledby="titulo-catalogo" hidden>
+            <h2 id="titulo-catalogo">Catálogo de ejercicios</h2>
+            <p id="catalogo-vacio" hidden>Usa + Ejercicio para añadir tu primer ejercicio al catálogo.</p>
+            <ul id="lista-catalogo"></ul>
+        </section>
         <nav aria-label="Entrenamientos" hidden>
             <h2>Entrenamientos</h2>
             <div id="sesiones"></div>
@@ -56,6 +62,17 @@
             <span class="info"><strong></strong><small></small></span>
             <span class="flecha" aria-hidden="true"></span>
         </button>
+    </template>
+
+    <template id="plantilla-catalogo">
+        <li>
+            <div class="identidad">
+                <span class="nombre"></span>
+                <span class="grupo"></span>
+            </div>
+            <button type="button" class="editar-catalogo">Editar</button>
+            <button type="button" class="eliminar">Eliminar</button>
+        </li>
     </template>
 
     <template id="plantilla-ejercicio">
@@ -114,14 +131,15 @@
         <label>Ejercicio del catálogo
             <select name="ejercicio"><option value="0">Crear un ejercicio nuevo</option></select>
         </label>
-        <fieldset id="nuevo-ejercicio">
-            <label>Nombre del ejercicio
-                <input name="nombre" required maxlength="80" placeholder="Ej. Press banca">
-            </label>
-            <label>Grupo muscular
-                <input name="grupoMuscular" required maxlength="60" placeholder="Ej. Pecho">
-            </label>
-        </fieldset>
+        <fieldset id="nuevo-ejercicio"></fieldset>
+    </template>
+    <template id="campos-ejercicio">
+        <label>Nombre del ejercicio
+            <input name="nombre" required maxlength="80" placeholder="Ej. Press banca">
+        </label>
+        <label>Grupo muscular
+            <input name="grupoMuscular" required maxlength="60" placeholder="Ej. Pecho">
+        </label>
     </template>
     <template id="form-editar-ejercicio">
         <label>Ejercicio del catálogo

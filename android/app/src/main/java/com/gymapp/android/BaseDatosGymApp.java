@@ -22,7 +22,7 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
     private final HashMap<EjercicioEntrenamiento, Long> ids = new HashMap<>();
 
     public BaseDatosGymApp(Context contexto) {
-        super(contexto, "gymapp.db", null, 1);
+        super(contexto, "gymapp.db", null, 2);
     }
 
     @Override
@@ -33,7 +33,7 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE ejercicios (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, "
-                + "grupo_muscular TEXT NOT NULL)");
+                + "grupo_muscular TEXT NOT NULL, activo INTEGER NOT NULL DEFAULT 1)");
         db.execSQL("CREATE TABLE entrenamientos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, "
                 + "fecha TEXT NOT NULL)");
         db.execSQL("CREATE TABLE ejercicios_entrenamiento (id INTEGER PRIMARY KEY, "
@@ -51,13 +51,18 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int anterior, int nueva) {
+        if (anterior == 1 && nueva == 2) {
+            db.execSQL("ALTER TABLE ejercicios ADD COLUMN activo INTEGER NOT NULL DEFAULT 1");
+            return;
+        }
         throw new SQLiteException("Falta la migración de la base de datos de GymApp.");
     }
 
     public void cargar(CatalogoEntrenamiento entrenamientos, CatalogoEjercicios ejercicios) {
         SQLiteDatabase db = getReadableDatabase();
         ids.clear();
-        try (Cursor filas = db.rawQuery("SELECT id, nombre, grupo_muscular FROM ejercicios ORDER BY id", null)) {
+        String consulta = "SELECT id, nombre, grupo_muscular FROM ejercicios WHERE activo = 1 ORDER BY id";
+        try (Cursor filas = db.rawQuery(consulta, null)) {
             while (filas.moveToNext()) {
                 ejercicios.añadirEjercicio(new Ejercicio(filas.getInt(0), filas.getString(1), filas.getString(2)));
             }
@@ -113,29 +118,50 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
         }
     }
 
-    public void guardarEjercicio(Entrenamiento sesion, EjercicioEntrenamiento ejercicio, boolean nuevo) {
+    public void guardarEjercicioCatalogo(Ejercicio ejercicio) {
+        // SQLite asigna el ID teniendo en cuenta también los ejercicios retirados del catálogo.
+        ContentValues valores = new ContentValues();
+        valores.put("nombre", ejercicio.getNombre());
+        valores.put("grupo_muscular", ejercicio.getGrupoMuscular());
+        long id = getWritableDatabase().insertOrThrow("ejercicios", null, valores);
+        ejercicio.setId((int) id);
+    }
+
+    public void editarEjercicioCatalogo(Ejercicio ejercicio) {
+        getWritableDatabase().execSQL("UPDATE ejercicios SET nombre = ?, grupo_muscular = ? WHERE id = ?",
+                new Object[] {ejercicio.getNombre(), ejercicio.getGrupoMuscular(), ejercicio.getId()});
+    }
+
+    public void eliminarEjercicioCatalogo(Ejercicio ejercicio) {
+        // Conserva la referencia de las sesiones que ya utilizaron este ejercicio.
+        getWritableDatabase().execSQL("UPDATE ejercicios SET activo = 0 WHERE id = ?",
+                new Object[] {ejercicio.getId()});
+    }
+
+    public void guardarEjercicio(Entrenamiento sesion, Ejercicio ejercicio, boolean nuevo) {
         SQLiteDatabase db = getWritableDatabase();
-        Ejercicio copia = ejercicio.getEjercicio();
         long id;
+        EjercicioEntrenamiento añadido;
         db.beginTransaction();
         try {
             if (nuevo) {
-                db.execSQL("INSERT INTO ejercicios (id, nombre, grupo_muscular) VALUES (?, ?, ?)",
-                        new Object[] {copia.getId(), copia.getNombre(), copia.getGrupoMuscular()});
+                guardarEjercicioCatalogo(ejercicio);
             }
+            sesion.añadirEjercicioDelCatalogo(ejercicio);
+            añadido = sesion.obtenerEjercicio(sesion.getEjercicios().size());
             ContentValues valores = new ContentValues();
             valores.put("entrenamiento_id", sesion.getId());
-            valores.put("ejercicio_id", copia.getId());
-            valores.put("nombre", copia.getNombre());
-            valores.put("grupo_muscular", copia.getGrupoMuscular());
-            valores.put("orden", ejercicio.getOrden());
-            valores.put("superset", ejercicio.getNumeroSuperset());
+            valores.put("ejercicio_id", ejercicio.getId());
+            valores.put("nombre", ejercicio.getNombre());
+            valores.put("grupo_muscular", ejercicio.getGrupoMuscular());
+            valores.put("orden", añadido.getOrden());
+            valores.put("superset", añadido.getNumeroSuperset());
             id = db.insertOrThrow("ejercicios_entrenamiento", null, valores);
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
         }
-        ids.put(ejercicio, id);
+        ids.put(añadido, id);
     }
 
     public void editarEjercicio(Entrenamiento sesion, EjercicioEntrenamiento ejercicio, boolean cambioOrden) {

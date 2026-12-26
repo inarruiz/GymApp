@@ -27,7 +27,7 @@ button { background: none; border: 0; padding: 0; }
 }
 .cabecera .contenedor, .barra { justify-content: space-between; }
 .cabecera .contenedor { height: 74px; }
-#aviso-local { font-size: 13px; color: var(--secundario); }
+#abrir-catalogo { min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 600; }
 .android:not(.error-carga) #actualizar { display: none; }
 .android #sin-ejercicios { padding: 12px 0; }
 .android #estado { max-width: 520px; width: 100%; justify-self: center; }
@@ -93,6 +93,21 @@ main {
     padding: 36px 0 64px;
 }
 h2 { font-size: 23px; letter-spacing: -.8px; }
+#catalogo { grid-column: 1 / -1; width: min(100%, 680px); margin: auto; }
+#catalogo-vacio { margin-top: 20px; color: var(--secundario); }
+#lista-catalogo { display: grid; gap: 12px; padding: 0; margin: 20px 0; }
+#lista-catalogo li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    background: white;
+}
+#lista-catalogo .identidad { flex: 1; }
+#lista-catalogo button { min-height: 44px; font-size: 14px; font-weight: 600; }
+.editar-catalogo { color: #355819; }
 nav h2 { margin: 4px 0 20px; }
 nav label, nav select { display: none; }
 #sesiones { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
@@ -309,7 +324,7 @@ fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
     .marca { font-size: 21px; gap: 8px; }
     .logo { width: 32px; height: 32px; }
     .acciones { gap: 3px; }
-    #actualizar, #nuevo { font-size: 13px; padding: 8px 10px; }
+    #actualizar, #nuevo, #nuevo-catalogo { font-size: 13px; padding: 8px 10px; }
     #nuevo { white-space: nowrap; }
     .acciones-sesion {
         position: sticky;
@@ -356,6 +371,8 @@ fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
 }
 @media (max-width: 380px) {
     .marca { font-size: 18px; gap: 6px; }
-    #aviso-local { font-size: 12px; }
-    #actualizar, #nuevo { font-size: 12px; padding: 8px 6px; }
+    #abrir-catalogo { font-size: 12px; padding: 0 4px; }
+    #actualizar, #nuevo, #nuevo-catalogo { font-size: 12px; padding: 8px 6px; }
+    #lista-catalogo li { gap: 10px; padding: 12px; }
+    #lista-catalogo button { font-size: 13px; }
 }

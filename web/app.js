@@ -17,6 +17,9 @@ const campos = document.getElementById("campos");
 const errorFormulario = document.getElementById("error");
 const guardar = document.getElementById("guardar");
 const agrupar = document.getElementById("agrupar");
+const vistaCatalogo = document.getElementById("catalogo");
+const abrirCatalogo = document.getElementById("abrir-catalogo");
+const nuevoCatalogo = document.getElementById("nuevo-catalogo");
 
 function mostrarFecha(fecha) {
     const dia = new Date(fecha + "T00:00:00");
@@ -174,6 +177,10 @@ function mostrarDatos(datos, idSeleccionado) {
     entrenamientos = datos.entrenamientos;
     catalogo = datos.catalogo;
     version = datos.version;
+    if (!vistaCatalogo.hidden) {
+        mostrarCatalogo();
+        return;
+    }
     crearSelector();
     const vacio = entrenamientos.length === 0;
     navegacion.hidden = vacio;
@@ -200,7 +207,7 @@ async function cargarEntrenamientos() {
             }
             mostrarDatos(datos, Number(selector.value));
             document.body.classList.remove("error-carga");
-            document.getElementById("aviso-local").hidden = false;
+            abrirCatalogo.hidden = false;
         } else {
             const respuesta = await fetch("/api/datos");
             if (!respuesta.ok) {
@@ -216,7 +223,7 @@ async function cargarEntrenamientos() {
             : "No se pudieron consultar los entrenamientos. Comprueba que GymApp esté en ejecución y pulsa Actualizar.";
         if (android) {
             document.body.classList.add("error-carga");
-            document.getElementById("aviso-local").hidden = true;
+            abrirCatalogo.hidden = true;
         }
         navegacion.hidden = true;
         detalleSesion.hidden = true;
@@ -244,6 +251,65 @@ function agregarCampo(nombre, valor) {
     campos.append(campo);
 }
 
+function cambiarVista() {
+    const verCatalogo = vistaCatalogo.hidden;
+    vistaCatalogo.hidden = !verCatalogo;
+    abrirCatalogo.textContent = verCatalogo ? "Volver" : "Catálogo";
+    document.getElementById("nuevo").hidden = verCatalogo;
+    nuevoCatalogo.hidden = !verCatalogo;
+    const vacio = entrenamientos.length === 0;
+    navegacion.hidden = verCatalogo || vacio;
+    detalleSesion.hidden = verCatalogo || vacio;
+    estado.hidden = verCatalogo || !vacio;
+    if (verCatalogo) {
+        mostrarCatalogo();
+    }
+    window.scrollTo(0, 0);
+}
+
+function mostrarCatalogo() {
+    const listaCatalogo = document.getElementById("lista-catalogo");
+    const plantillaCatalogo = document.getElementById("plantilla-catalogo");
+    document.getElementById("catalogo-vacio").hidden = catalogo.length !== 0;
+    listaCatalogo.replaceChildren();
+    for (const ejercicio of catalogo) {
+        const fila = plantillaCatalogo.content.firstElementChild.cloneNode(true);
+        fila.querySelector(".nombre").textContent = ejercicio.nombre;
+        fila.querySelector(".grupo").textContent = ejercicio.grupoMuscular;
+        const editar = fila.querySelector(".editar-catalogo");
+        const eliminar = fila.querySelector(".eliminar");
+        editar.setAttribute("aria-label", "Editar " + ejercicio.nombre);
+        eliminar.setAttribute("aria-label", "Eliminar " + ejercicio.nombre);
+        editar.addEventListener("click", () => abrirFormularioCatalogo(ejercicio));
+        eliminar.addEventListener("click", () => confirmarEliminarCatalogo(ejercicio));
+        listaCatalogo.append(fila);
+    }
+}
+
+function abrirFormularioCatalogo(ejercicio) {
+    if (ejercicio) {
+        abrirFormulario("Editar ejercicio", "editar-catalogo", "Guardar cambios", "campos-ejercicio");
+        agregarCampo("ejercicio", ejercicio.id);
+        formulario.elements.nombre.value = ejercicio.nombre;
+        formulario.elements.grupoMuscular.value = ejercicio.grupoMuscular;
+    } else {
+        abrirFormulario("Nuevo ejercicio", "crear-catalogo", "Añadir", "campos-ejercicio");
+    }
+    dialogo.showModal();
+}
+
+function confirmarEliminarCatalogo(ejercicio) {
+    abrirFormulario("¿Eliminar del catálogo?", "eliminar-catalogo", "Confirmar eliminación");
+    const resumen = document.createElement("p");
+    resumen.textContent = ejercicio.nombre + " · " + ejercicio.grupoMuscular;
+    const aviso = document.createElement("p");
+    aviso.textContent = "Los entrenamientos guardados conservarán este ejercicio y sus series.";
+    campos.append(resumen, aviso);
+    agregarCampo("ejercicio", ejercicio.id);
+    agregarCancelar();
+    dialogo.showModal();
+}
+
 function editarEntrenamiento() {
     const sesion = entrenamientos.find(sesion => sesion.id === Number(selector.value));
     abrirFormulario("Editar entrenamiento", "editar-entrenamiento", "Guardar cambios", "form-entrenamiento");
@@ -267,12 +333,17 @@ function confirmarEliminarEntrenamiento(sesion) {
     const series = contarSeries(sesion.ejercicios);
     aviso.textContent = "Se eliminará esta sesión con " + ejercicios + " " + etiquetaCantidad(ejercicios, "ejercicio")
         + " y " + series + " " + etiquetaCantidad(series, "serie") + ". Esta acción es irreversible.";
+    campos.append(resumen, aviso);
+    agregarCancelar();
+}
+
+function agregarCancelar() {
     const cancelar = document.createElement("button");
     cancelar.type = "button";
     cancelar.className = "cancelar";
     cancelar.textContent = "Cancelar";
     cancelar.addEventListener("click", () => dialogo.close());
-    campos.append(resumen, aviso, cancelar);
+    campos.append(cancelar);
 }
 
 function añadirOpcionesCatalogo(opciones) {
@@ -285,6 +356,7 @@ function abrirEjercicio() {
     abrirFormulario("Añadir ejercicio", "ejercicios", "Añadir", "form-ejercicio");
     const opciones = formulario.elements.ejercicio;
     const nuevo = document.getElementById("nuevo-ejercicio");
+    nuevo.append(document.getElementById("campos-ejercicio").content.cloneNode(true));
     añadirOpcionesCatalogo(opciones);
     function mostrarCampos() {
         nuevo.hidden = opciones.value !== "0";
@@ -380,6 +452,13 @@ function abrirSuperset() {
 function guardarEnAndroid(ruta, datos) {
     const id = Number(datos.get("entrenamiento"));
     switch (ruta) {
+        case "crear-catalogo":
+            return android.crearEjercicioCatalogo(datos.get("nombre"), datos.get("grupoMuscular"));
+        case "editar-catalogo":
+            return android.editarEjercicioCatalogo(Number(datos.get("ejercicio")), datos.get("nombre"),
+                datos.get("grupoMuscular"));
+        case "eliminar-catalogo":
+            return android.eliminarEjercicioCatalogo(Number(datos.get("ejercicio")));
         case "entrenamientos":
             return android.crearEntrenamiento(datos.get("nombre"));
         case "editar-entrenamiento":
@@ -473,6 +552,8 @@ document.getElementById("cerrar").addEventListener("click", () => dialogo.close(
 formulario.addEventListener("submit", guardarCambios);
 if (android) {
     document.body.classList.add("android");
+    abrirCatalogo.addEventListener("click", cambiarVista);
+    nuevoCatalogo.addEventListener("click", () => abrirFormularioCatalogo());
     const editar = document.getElementById("editar-entrenamiento");
     editar.hidden = false;
     editar.addEventListener("click", editarEntrenamiento);

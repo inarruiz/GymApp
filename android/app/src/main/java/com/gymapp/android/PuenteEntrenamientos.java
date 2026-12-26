@@ -109,13 +109,62 @@ public class PuenteEntrenamientos {
     }
 
     @JavascriptInterface
+    public String crearEjercicioCatalogo(String nombre, String grupoMuscular) {
+        try {
+            cargarDatos();
+            Ejercicio ejercicio = nuevoEjercicio(nombre, grupoMuscular);
+            baseDatos.guardarEjercicioCatalogo(ejercicio);
+            ejercicios.añadirEjercicio(ejercicio);
+            return respuesta(0);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
+    public String editarEjercicioCatalogo(int id, String nombre, String grupoMuscular) {
+        try {
+            cargarDatos();
+            Ejercicio ejercicio = buscarEjercicioDelCatalogo(id);
+            validarEjercicio(nombre, grupoMuscular);
+            ejercicio.setNombre(nombre.trim());
+            ejercicio.setGrupoMuscular(grupoMuscular.trim());
+            baseDatos.editarEjercicioCatalogo(ejercicio);
+            return respuesta(0);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
+    public String eliminarEjercicioCatalogo(int id) {
+        try {
+            cargarDatos();
+            Ejercicio ejercicio = buscarEjercicioDelCatalogo(id);
+            baseDatos.eliminarEjercicioCatalogo(ejercicio);
+            ejercicios.eliminarEjercicio(ejercicio);
+            return respuesta(0);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
     public String agregarEjercicio(int idEntrenamiento, int idEjercicio, String nombre, String grupoMuscular) {
         try {
             Entrenamiento entrenamiento = buscarEntrenamiento(idEntrenamiento);
-            Ejercicio ejercicio = seleccionarEjercicio(idEjercicio, nombre, grupoMuscular);
-            entrenamiento.añadirEjercicioDelCatalogo(ejercicio);
-            EjercicioEntrenamiento añadido = entrenamiento.obtenerEjercicio(entrenamiento.getEjercicios().size());
-            baseDatos.guardarEjercicio(entrenamiento, añadido, idEjercicio == 0);
+            boolean nuevo = idEjercicio == 0;
+            Ejercicio ejercicio = nuevo ? nuevoEjercicio(nombre, grupoMuscular) : buscarEjercicioDelCatalogo(idEjercicio);
+            baseDatos.guardarEjercicio(entrenamiento, ejercicio, nuevo);
+            if (nuevo) {
+                ejercicios.añadirEjercicio(ejercicio);
+            }
             return respuesta(idEntrenamiento);
         } catch (IllegalArgumentException error) {
             return JsonEntrenamientos.error(error.getMessage());
@@ -124,15 +173,16 @@ public class PuenteEntrenamientos {
         }
     }
 
-    private Ejercicio seleccionarEjercicio(int idEjercicio, String nombre, String grupoMuscular) {
-        if (idEjercicio == 0) {
-            validarNombre(nombre);
-            if (grupoMuscular == null || grupoMuscular.trim().isEmpty() || grupoMuscular.length() > 60) {
-                throw new IllegalArgumentException("Introduce un grupo muscular de entre 1 y 60 caracteres.");
-            }
-            return ejercicios.crearEjercicio(nombre, grupoMuscular);
+    private Ejercicio nuevoEjercicio(String nombre, String grupoMuscular) {
+        validarEjercicio(nombre, grupoMuscular);
+        return new Ejercicio(0, nombre.trim(), grupoMuscular.trim());
+    }
+
+    private void validarEjercicio(String nombre, String grupoMuscular) {
+        validarNombre(nombre);
+        if (grupoMuscular == null || grupoMuscular.trim().isEmpty() || grupoMuscular.length() > 60) {
+            throw new IllegalArgumentException("Introduce un grupo muscular de entre 1 y 60 caracteres.");
         }
-        return buscarEjercicioDelCatalogo(idEjercicio);
     }
 
     private Ejercicio buscarEjercicioDelCatalogo(int idEjercicio) {
