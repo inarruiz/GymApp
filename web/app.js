@@ -67,12 +67,6 @@ function crearEjercicio(ejercicio) {
     const detalle = plantilla.content.firstElementChild.cloneNode(true);
     detalle.querySelector(".orden").textContent = ejercicio.orden;
     detalle.querySelector(".nombre").textContent = ejercicio.nombre;
-    if (android) {
-        const fila = document.createElement("div");
-        fila.className = "ejercicio-android";
-        fila.append(detalle.querySelector(".orden"), detalle.querySelector(".nombre"));
-        return fila;
-    }
     const cantidad = ejercicio.series.length;
     detalle.querySelector(".cantidad").textContent = cantidad + " " + etiquetaCantidad(cantidad, "serie");
     detalle.querySelector("table").hidden = cantidad === 0;
@@ -268,47 +262,52 @@ function abrirSuperset() {
     dialogo.showModal();
 }
 
+function guardarEnAndroid(ruta, datos) {
+    const id = Number(datos.get("entrenamiento"));
+    switch (ruta) {
+        case "entrenamientos":
+            return android.crearEntrenamiento(datos.get("nombre"));
+        case "ejercicios":
+            return android.agregarEjercicio(id, Number(datos.get("ejercicio")),
+                datos.get("nombre"), datos.get("grupoMuscular"));
+        case "series":
+            return android.registrarSerie(id, Number(datos.get("posicion")), datos.get("peso"),
+                datos.get("repeticiones"), datos.get("descanso"));
+        case "supersets":
+            return android.crearSuperset(id, Number(datos.get("primero")), Number(datos.get("segundo")));
+        case "deshacer-superset":
+            return android.deshacerSuperset(id, Number(datos.get("superset")));
+    }
+}
+
 async function guardarCambios(evento) {
     evento.preventDefault();
     if (guardar.disabled) return;
     guardar.disabled = true;
     errorFormulario.textContent = "";
     try {
-        if (android) {
-            let respuesta;
-            if (formulario.dataset.ruta === "entrenamientos") {
-                respuesta = android.crearEntrenamiento(formulario.elements.nombre.value);
-            } else if (formulario.dataset.ruta === "ejercicios") {
-                respuesta = android.agregarEjercicio(
-                    Number(selector.value), Number(formulario.elements.ejercicio.value),
-                    formulario.elements.nombre.value, formulario.elements.grupoMuscular.value
-                );
-            }
-            const resultado = JSON.parse(respuesta);
-            if (resultado.error) {
-                errorFormulario.textContent = resultado.error;
-                return;
-            }
-            dialogo.close();
-            mostrarDatos(resultado.datos, resultado.id);
-            return;
-        }
+        const ruta = formulario.dataset.ruta;
         const datos = new URLSearchParams(new FormData(formulario));
-        datos.set("version", version);
         datos.set("entrenamiento", selector.value);
-        const respuesta = await fetch("/api/" + formulario.dataset.ruta, {
-            method: "POST",
-            headers: { "X-GymApp": "web" },
-            body: datos
-        });
-        const resultado = await respuesta.json();
-        if (!respuesta.ok) {
+        let resultado;
+        if (android) {
+            resultado = JSON.parse(guardarEnAndroid(ruta, datos));
+        } else {
+            datos.set("version", version);
+            const respuesta = await fetch("/api/" + ruta, {
+                method: "POST",
+                headers: { "X-GymApp": "web" },
+                body: datos
+            });
+            resultado = await respuesta.json();
+        }
+        if (resultado.error) {
             errorFormulario.textContent = resultado.error;
             return;
         }
         dialogo.close();
         mostrarDatos(resultado.datos, resultado.id);
-        if (formulario.dataset.ruta === "series") {
+        if (ruta === "series") {
             lista.querySelectorAll("details")[Number(datos.get("posicion")) - 1].scrollIntoView({ block: "nearest" });
         }
     } catch (error) {

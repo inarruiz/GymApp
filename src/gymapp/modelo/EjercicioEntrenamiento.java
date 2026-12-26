@@ -47,6 +47,13 @@ public class EjercicioEntrenamiento {
 	public void añadirSerie(Serie serie) {
 		aSerie.add(serie);
 	}
+
+	public void registrarSerie(double peso, int repeticiones, int descanso) {
+		if (!Double.isFinite(peso) || peso < 0 || repeticiones < 1 || descanso < 0) {
+			throw new IllegalArgumentException("El peso y el descanso deben ser cero o positivos. Introduce al menos una repetición.");
+		}
+		añadirSerie(new Serie(obtenerCantidadSeries() + 1, peso, repeticiones, descanso));
+	}
 	
 	public int obtenerCantidadSeries() {
 		return aSerie.size();

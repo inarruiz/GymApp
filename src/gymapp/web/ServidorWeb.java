@@ -166,7 +166,7 @@ public class ServidorWeb implements HttpHandler {
 	}
 
 	private void enviarError(HttpExchange peticion, int estado, String mensaje) throws IOException {
-		enviarJson(peticion, estado, "{\"error\":" + JsonEntrenamientos.texto(mensaje) + "}");
+		enviarJson(peticion, estado, JsonEntrenamientos.error(mensaje));
 	}
 
 	private void enviarJson(HttpExchange peticion, int estado, String json) throws IOException {

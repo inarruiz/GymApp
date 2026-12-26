@@ -68,7 +68,11 @@ public class JsonEntrenamientos {
 		json.append("]}");
 	}
 
-	static String texto(String valor) {
+	public static String error(String mensaje) {
+		return "{\"error\":" + texto(mensaje) + "}";
+	}
+
+	private static String texto(String valor) {
 		StringBuilder json = new StringBuilder("\"");
 		for (int i = 0; i < valor.length(); i++) {
 			char caracter = valor.charAt(i);

@@ -124,7 +124,7 @@ public class GestionEntrenamientos {
 		}
 		System.out.println("Introduce la posición del ejercicio en el entrenamiento:");
 		int posicion = EntradaConsola.leerEnRango(sc, entrenamiento.getEjercicios().size());
-		return entrenamiento.getEjercicios().get(posicion - 1);
+		return entrenamiento.obtenerEjercicio(posicion);
 	}
 
 	public static void registrarSerie(Scanner sc, CatalogoEntrenamiento catalogo) {
@@ -138,9 +138,7 @@ public class GestionEntrenamientos {
 		int repeticiones = EntradaConsola.leerRepeticiones(sc);
 		int descanso = EntradaConsola.leerDescanso(sc);
 
-		int numero = ejercicio.obtenerCantidadSeries() + 1;
-		Serie serie = new Serie(numero, peso, repeticiones, descanso);
-		ejercicio.añadirSerie(serie);
+		ejercicio.registrarSerie(peso, repeticiones, descanso);
 		System.out.println("Serie registrada correctamente.");
 		ejercicio.mostrarSeries();
 	}
@@ -316,9 +314,7 @@ public class GestionEntrenamientos {
 		int primera = EntradaConsola.leerEnRango(sc, cantidad);
 		System.out.println("Introduce la posición del segundo ejercicio. Se colocará justo después del primero:");
 		int segunda = EntradaConsola.leerEnRango(sc, cantidad);
-		EjercicioEntrenamiento primero = entrenamiento.getEjercicios().get(primera - 1);
-		EjercicioEntrenamiento segundo = entrenamiento.getEjercicios().get(segunda - 1);
-		if (!entrenamiento.crearSuperset(primero, segundo)) {
+		if (!entrenamiento.crearSuperset(primera, segunda)) {
 			System.out.println("Elige dos posiciones distintas que no pertenezcan a otro superset.");
 			return;
 		}

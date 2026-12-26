@@ -51,6 +51,13 @@ public class Entrenamiento {
 	public void añadirEjercicioDelCatalogo(Ejercicio ejercicio) {
 		añadirEjercicio(new EjercicioEntrenamiento(ejercicio, ejercicios.size() + 1));
 	}
+
+	public EjercicioEntrenamiento obtenerEjercicio(int posicion) {
+		if (posicion < 1 || posicion > ejercicios.size()) {
+			throw new IllegalArgumentException("La posición del ejercicio no es válida.");
+		}
+		return ejercicios.get(posicion - 1);
+	}
 	
 	public int obtenerCantidadSupersets() {
 		int agrupados = 0;
@@ -60,6 +67,10 @@ public class Entrenamiento {
 			}
 		}
 		return agrupados / 2;
+	}
+
+	public boolean crearSuperset(int primeraPosicion, int segundaPosicion) {
+		return crearSuperset(obtenerEjercicio(primeraPosicion), obtenerEjercicio(segundaPosicion));
 	}
 
 	public boolean crearSuperset(EjercicioEntrenamiento primero, EjercicioEntrenamiento segundo) {
@@ -79,13 +90,19 @@ public class Entrenamiento {
 		return true;
 	}
 
-	public void deshacerSuperset(int numero) {
+	public boolean deshacerSuperset(int numero) {
+		if (numero <= 0) {
+			return false;
+		}
+		boolean encontrado = false;
 		for (EjercicioEntrenamiento ejercicio : ejercicios) {
 			if (ejercicio.getNumeroSuperset() == numero) {
 				ejercicio.setNumeroSuperset(0);
+				encontrado = true;
 			}
 		}
 		actualizarOrden();
+		return encontrado;
 	}
 
 	public void eliminarEjercicio(EjercicioEntrenamiento ejercicio) {

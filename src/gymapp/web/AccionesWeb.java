@@ -5,9 +5,7 @@ import java.util.HashMap;
 import gymapp.catalogo.CatalogoEjercicios;
 import gymapp.catalogo.CatalogoEntrenamiento;
 import gymapp.modelo.Ejercicio;
-import gymapp.modelo.EjercicioEntrenamiento;
 import gymapp.modelo.Entrenamiento;
-import gymapp.modelo.Serie;
 
 public class AccionesWeb {
 	private final CatalogoEntrenamiento entrenamientos;
@@ -35,18 +33,15 @@ public class AccionesWeb {
 			registrarSerie(sesion, datos);
 			break;
 		case "/api/supersets":
-			EjercicioEntrenamiento primero = ejercicioEn(sesion, entero(datos, "primero"));
-			EjercicioEntrenamiento segundo = ejercicioEn(sesion, entero(datos, "segundo"));
-			if (!sesion.crearSuperset(primero, segundo)) {
+			if (!sesion.crearSuperset(entero(datos, "primero"), entero(datos, "segundo"))) {
 				throw new IllegalArgumentException("Elige dos ejercicios libres en posiciones distintas.");
 			}
 			break;
 		case "/api/deshacer-superset":
 			int numero = entero(datos, "superset");
-			if (numero < 1 || numero > sesion.obtenerCantidadSupersets()) {
+			if (!sesion.deshacerSuperset(numero)) {
 				throw new IllegalArgumentException("El superset ya no existe.");
 			}
-			sesion.deshacerSuperset(numero);
 			break;
 		default:
 			throw new IllegalArgumentException("Acción desconocida.");
@@ -71,21 +66,11 @@ public class AccionesWeb {
 	}
 
 	private void registrarSerie(Entrenamiento sesion, HashMap<String, String> datos) {
-		EjercicioEntrenamiento ejercicio = ejercicioEn(sesion, entero(datos, "posicion"));
+		int posicion = entero(datos, "posicion");
 		double peso = Double.parseDouble(texto(datos, "peso").replace(',', '.'));
 		int repeticiones = entero(datos, "repeticiones");
 		int descanso = entero(datos, "descanso");
-		if (!Double.isFinite(peso) || peso < 0 || repeticiones < 1 || descanso < 0) {
-			throw new IllegalArgumentException("El peso y el descanso deben ser positivos o cero y las repeticiones al menos 1.");
-		}
-		ejercicio.añadirSerie(new Serie(ejercicio.obtenerCantidadSeries() + 1, peso, repeticiones, descanso));
-	}
-
-	private EjercicioEntrenamiento ejercicioEn(Entrenamiento sesion, int posicion) {
-		if (posicion < 1 || posicion > sesion.getEjercicios().size()) {
-			throw new IllegalArgumentException("La posición del ejercicio no es válida.");
-		}
-		return sesion.getEjercicios().get(posicion - 1);
+		sesion.obtenerEjercicio(posicion).registrarSerie(peso, repeticiones, descanso);
 	}
 
 	private String texto(HashMap<String, String> datos, String campo) {
