@@ -55,10 +55,22 @@ public class EjercicioEntrenamiento {
 	}
 
 	public void registrarSerie(double peso, int repeticiones, int descanso) {
+		validarSerie(peso, repeticiones, descanso);
+		añadirSerie(new Serie(obtenerCantidadSeries() + 1, peso, repeticiones, descanso));
+	}
+
+	public void editarSerie(int numero, double peso, int repeticiones, int descanso) {
+		Serie serie = obtenerSerie(numero);
+		validarSerie(peso, repeticiones, descanso);
+		serie.setPeso(peso);
+		serie.setRepeticiones(repeticiones);
+		serie.setTiempoDescanso(descanso);
+	}
+
+	private void validarSerie(double peso, int repeticiones, int descanso) {
 		if (!Double.isFinite(peso) || peso < 0 || repeticiones < 1 || descanso < 0) {
 			throw new IllegalArgumentException("El peso y el descanso deben ser cero o positivos. Introduce al menos una repetición.");
 		}
-		añadirSerie(new Serie(obtenerCantidadSeries() + 1, peso, repeticiones, descanso));
 	}
 	
 	public int obtenerCantidadSeries() {
@@ -66,6 +78,9 @@ public class EjercicioEntrenamiento {
 	}
 
 	public Serie obtenerSerie(int numero) {
+		if (numero < 1 || numero > aSerie.size()) {
+			throw new IllegalArgumentException("La serie no existe en este ejercicio.");
+		}
 		return aSerie.get(numero - 1);
 	}
 

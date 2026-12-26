@@ -76,12 +76,22 @@ function crearEjercicio(ejercicio) {
     detalle.querySelector(".vacio").hidden = cantidad !== 0;
 
     const tabla = detalle.querySelector("tbody");
+    detalle.querySelector(".acciones-serie").hidden = !android;
     for (const serie of ejercicio.series) {
         const fila = tabla.insertRow();
         fila.insertCell().textContent = serie.numero;
         fila.insertCell().textContent = serie.peso.toLocaleString("es-ES") + " kg";
         fila.insertCell().textContent = serie.repeticiones;
         fila.insertCell().textContent = serie.descanso + " s";
+        if (android) {
+            const editar = document.createElement("button");
+            editar.type = "button";
+            editar.className = "editar-serie";
+            editar.textContent = "Editar";
+            editar.setAttribute("aria-label", "Editar serie " + serie.numero + " de " + ejercicio.nombre);
+            editar.addEventListener("click", () => abrirSerie(ejercicio, serie));
+            fila.insertCell().append(editar);
+        }
     }
     detalle.addEventListener("toggle", actualizarBoton);
     detalle.querySelector(".anadir-serie").addEventListener("click", () => abrirSerie(ejercicio));
@@ -248,17 +258,36 @@ function abrirEjercicio() {
     dialogo.showModal();
 }
 
-function abrirSerie(ejercicio) {
-    abrirFormulario("Serie " + (ejercicio.series.length + 1) + " · " + ejercicio.nombre,
-        "series", "Guardar serie", "form-serie");
+function abrirSerie(ejercicio, serie) {
+    const numero = serie ? serie.numero : ejercicio.series.length + 1;
+    const titulo = "Serie " + numero + " · " + ejercicio.nombre;
+    abrirFormulario(titulo, serie ? "editar-serie" : "series", serie ? "Guardar cambios" : "Guardar serie", "form-serie");
     agregarCampo("posicion", ejercicio.orden);
-    const anterior = ejercicio.series[ejercicio.series.length - 1];
-    if (anterior) {
-        formulario.elements.peso.value = anterior.peso;
-        formulario.elements.repeticiones.value = anterior.repeticiones;
-        formulario.elements.descanso.value = anterior.descanso;
+    const valores = serie || ejercicio.series[ejercicio.series.length - 1];
+    if (valores) {
+        formulario.elements.peso.value = valores.peso;
+        formulario.elements.repeticiones.value = valores.repeticiones;
+        formulario.elements.descanso.value = valores.descanso;
+    }
+    if (serie) {
+        agregarCampo("numero", numero);
+        const eliminar = document.createElement("button");
+        eliminar.type = "button";
+        eliminar.className = "eliminar-serie";
+        eliminar.textContent = "Eliminar serie";
+        eliminar.addEventListener("click", () => confirmarEliminacion(ejercicio, serie));
+        campos.append(eliminar);
     }
     dialogo.showModal();
+}
+
+function confirmarEliminacion(ejercicio, serie) {
+    abrirFormulario("¿Eliminar la serie " + serie.numero + " de " + ejercicio.nombre + "?",
+        "eliminar-serie", "Confirmar eliminación");
+    campos.textContent = serie.peso.toLocaleString("es-ES") + " kg · " + serie.repeticiones
+        + " rep. · " + serie.descanso + " s de descanso";
+    agregarCampo("posicion", ejercicio.orden);
+    agregarCampo("numero", serie.numero);
 }
 
 function abrirSuperset() {
@@ -286,6 +315,11 @@ function guardarEnAndroid(ruta, datos) {
         case "series":
             return android.registrarSerie(id, Number(datos.get("posicion")), datos.get("peso"),
                 datos.get("repeticiones"), datos.get("descanso"));
+        case "editar-serie":
+            return android.editarSerie(id, Number(datos.get("posicion")), Number(datos.get("numero")),
+                datos.get("peso"), datos.get("repeticiones"), datos.get("descanso"));
+        case "eliminar-serie":
+            return android.eliminarSerie(id, Number(datos.get("posicion")), Number(datos.get("numero")));
         case "supersets":
             return android.crearSuperset(id, Number(datos.get("primero")), Number(datos.get("segundo")));
         case "deshacer-superset":
@@ -320,7 +354,7 @@ async function guardarCambios(evento) {
         }
         dialogo.close();
         mostrarDatos(resultado.datos, resultado.id);
-        if (ruta === "series") {
+        if (datos.has("posicion")) {
             lista.querySelectorAll("details")[Number(datos.get("posicion")) - 1].scrollIntoView({ block: "nearest" });
         }
     } catch (error) {

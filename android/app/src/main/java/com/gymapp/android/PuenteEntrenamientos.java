@@ -95,6 +95,18 @@ public class PuenteEntrenamientos {
 
     @JavascriptInterface
     public String registrarSerie(int idEntrenamiento, int posicion, String peso, String repeticiones, String descanso) {
+        return guardarSerie(idEntrenamiento, posicion, 0, peso, repeticiones, descanso);
+    }
+
+    @JavascriptInterface
+    public String editarSerie(int idEntrenamiento, int posicion, int numero, String peso, String repeticiones, String descanso) {
+        if (numero < 1) {
+            return JsonEntrenamientos.error("El número de serie no es válido.");
+        }
+        return guardarSerie(idEntrenamiento, posicion, numero, peso, repeticiones, descanso);
+    }
+
+    private String guardarSerie(int idEntrenamiento, int posicion, int numero, String peso, String repeticiones, String descanso) {
         if (peso == null || repeticiones == null || descanso == null) {
             return JsonEntrenamientos.error("Completa todos los datos de la serie.");
         }
@@ -103,11 +115,30 @@ public class PuenteEntrenamientos {
             int repeticionesSerie = Integer.parseInt(repeticiones);
             int segundos = Integer.parseInt(descanso);
             EjercicioEntrenamiento ejercicio = buscarEntrenamiento(idEntrenamiento).obtenerEjercicio(posicion);
-            ejercicio.registrarSerie(kilos, repeticionesSerie, segundos);
-            baseDatos.guardarSerie(ejercicio, ejercicio.obtenerSerie(ejercicio.obtenerCantidadSeries()));
+            if (numero == 0) {
+                ejercicio.registrarSerie(kilos, repeticionesSerie, segundos);
+                baseDatos.guardarSerie(ejercicio, ejercicio.obtenerSerie(ejercicio.obtenerCantidadSeries()));
+            } else {
+                ejercicio.editarSerie(numero, kilos, repeticionesSerie, segundos);
+                baseDatos.editarSerie(ejercicio, ejercicio.obtenerSerie(numero));
+            }
             return respuesta(idEntrenamiento);
         } catch (NumberFormatException error) {
             return JsonEntrenamientos.error("Introduce un peso válido y números enteros para las repeticiones y el descanso.");
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
+    }
+
+    @JavascriptInterface
+    public String eliminarSerie(int idEntrenamiento, int posicion, int numero) {
+        try {
+            EjercicioEntrenamiento ejercicio = buscarEntrenamiento(idEntrenamiento).obtenerEjercicio(posicion);
+            ejercicio.eliminarSerie(ejercicio.obtenerSerie(numero));
+            baseDatos.eliminarSerie(ejercicio, numero);
+            return respuesta(idEntrenamiento);
         } catch (IllegalArgumentException error) {
             return JsonEntrenamientos.error(error.getMessage());
         } catch (SQLException error) {

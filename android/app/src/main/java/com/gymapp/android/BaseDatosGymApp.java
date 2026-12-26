@@ -132,6 +132,31 @@ public class BaseDatosGymApp extends SQLiteOpenHelper {
                         serie.getRepeticiones(), serie.getTiempoDescanso()});
     }
 
+    public void editarSerie(EjercicioEntrenamiento ejercicio, Serie serie) {
+        getWritableDatabase().execSQL("UPDATE series SET peso = ?, repeticiones = ?, descanso = ? "
+                        + "WHERE ejercicio_entrenamiento_id = ? AND numero = ?",
+                new Object[] {serie.getPeso(), serie.getRepeticiones(), serie.getTiempoDescanso(),
+                        ids.get(ejercicio), serie.getNumero()});
+    }
+
+    public void eliminarSerie(EjercicioEntrenamiento ejercicio, int numero) {
+        SQLiteDatabase db = getWritableDatabase();
+        long id = ids.get(ejercicio);
+        db.beginTransaction();
+        try {
+            db.execSQL("DELETE FROM series WHERE ejercicio_entrenamiento_id = ? AND numero = ?",
+                    new Object[] {id, numero});
+            // Cada serie ocupa el hueco que ha dejado la anterior, sin repetir la clave.
+            for (int i = numero; i <= ejercicio.obtenerCantidadSeries(); i++) {
+                db.execSQL("UPDATE series SET numero = ? WHERE ejercicio_entrenamiento_id = ? AND numero = ?",
+                        new Object[] {i, id, i + 1});
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public void guardarOrden(Entrenamiento sesion) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
