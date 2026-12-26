@@ -47,6 +47,10 @@ public class Entrenamiento {
 	public void añadirEjercicio(EjercicioEntrenamiento ejercicio){
 		ejercicios.add(ejercicio);
 	}
+
+	public void añadirEjercicioDelCatalogo(Ejercicio ejercicio) {
+		añadirEjercicio(new EjercicioEntrenamiento(ejercicio, ejercicios.size() + 1));
+	}
 	
 	public int obtenerCantidadSupersets() {
 		int agrupados = 0;

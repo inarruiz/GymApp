@@ -28,10 +28,17 @@ button { background: none; border: 0; padding: 0; }
 .cabecera .contenedor, .barra { justify-content: space-between; }
 .cabecera .contenedor { height: 74px; }
 #aviso-memoria { font-size: 13px; color: var(--secundario); }
-.android #actualizar, .android .acciones-sesion, .android .anadir-serie,
-.android .deshacer, .android .barra { display: none; }
-.android dialog .barra { display: flex; }
-.android #sin-ejercicios { padding: 18px 0; }
+.android #actualizar, .android #agrupar, .android #alternar { display: none; }
+.android #sin-ejercicios { padding: 12px 0; }
+.ejercicio-android {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    padding: 16px;
+}
 .android #estado { max-width: 520px; width: 100%; justify-self: center; }
 .marca { gap: 12px; font-size: 25px; letter-spacing: -1.2px; font-weight: 800; }
 .logo {

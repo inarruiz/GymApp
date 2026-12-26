@@ -67,6 +67,12 @@ function crearEjercicio(ejercicio) {
     const detalle = plantilla.content.firstElementChild.cloneNode(true);
     detalle.querySelector(".orden").textContent = ejercicio.orden;
     detalle.querySelector(".nombre").textContent = ejercicio.nombre;
+    if (android) {
+        const fila = document.createElement("div");
+        fila.className = "ejercicio-android";
+        fila.append(detalle.querySelector(".orden"), detalle.querySelector(".nombre"));
+        return fila;
+    }
     const cantidad = ejercicio.series.length;
     detalle.querySelector(".cantidad").textContent = cantidad + " " + etiquetaCantidad(cantidad, "serie");
     detalle.querySelector("table").hidden = cantidad === 0;
@@ -269,7 +275,16 @@ async function guardarCambios(evento) {
     errorFormulario.textContent = "";
     try {
         if (android) {
-            const resultado = JSON.parse(android.crearEntrenamiento(formulario.elements.nombre.value));
+            let respuesta;
+            if (formulario.dataset.ruta === "entrenamientos") {
+                respuesta = android.crearEntrenamiento(formulario.elements.nombre.value);
+            } else if (formulario.dataset.ruta === "ejercicios") {
+                respuesta = android.agregarEjercicio(
+                    Number(selector.value), Number(formulario.elements.ejercicio.value),
+                    formulario.elements.nombre.value, formulario.elements.grupoMuscular.value
+                );
+            }
+            const resultado = JSON.parse(respuesta);
             if (resultado.error) {
                 errorFormulario.textContent = resultado.error;
                 return;
@@ -298,7 +313,7 @@ async function guardarCambios(evento) {
         }
     } catch (error) {
         errorFormulario.textContent = android
-            ? "No se pudo crear el entrenamiento."
+            ? "No se pudo guardar el cambio."
             : "No se pudo confirmar el cambio. Comprueba la conexión y pulsa Actualizar.";
     } finally {
         guardar.disabled = false;
@@ -330,6 +345,6 @@ formulario.addEventListener("submit", guardarCambios);
 if (android) {
     document.body.classList.add("android");
     document.getElementById("aviso-memoria").hidden = false;
-    document.getElementById("sin-ejercicios").textContent = "Este entrenamiento todavía no tiene ejercicios.";
+    document.getElementById("sin-ejercicios").textContent = "Pulsa + Ejercicio para añadir el primero de esta sesión.";
 }
 cargarEntrenamientos();

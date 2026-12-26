@@ -60,19 +60,14 @@ public class AccionesWeb {
 		if (id == 0) {
 			String nombre = texto(datos, "nombre");
 			String grupo = texto(datos, "grupoMuscular");
-			id = 1;
-			while (ejercicios.buscar(id) != null) {
-				id++;
-			}
-			ejercicio = new Ejercicio(id, nombre, grupo);
-			ejercicios.añadirEjercicio(ejercicio);
+			ejercicio = ejercicios.crearEjercicio(nombre, grupo);
 		} else {
 			ejercicio = ejercicios.buscar(id);
 			if (ejercicio == null) {
 				throw new IllegalArgumentException("El ejercicio ya no está en el catálogo.");
 			}
 		}
-		sesion.añadirEjercicio(new EjercicioEntrenamiento(ejercicio, sesion.getEjercicios().size() + 1));
+		sesion.añadirEjercicioDelCatalogo(ejercicio);
 	}
 
 	private void registrarSerie(Entrenamiento sesion, HashMap<String, String> datos) {

@@ -74,9 +74,7 @@ public class GestionEntrenamientos {
 			return;
 		}
 
-		int orden = entrenamiento.getEjercicios().size() + 1;
-		EjercicioEntrenamiento ejercicioEntrenamiento = new EjercicioEntrenamiento(ejercicio, orden);
-		entrenamiento.añadirEjercicio(ejercicioEntrenamiento);
+		entrenamiento.añadirEjercicioDelCatalogo(ejercicio);
 		System.out.println("Ejercicio añadido al entrenamiento:");
 		System.out.println(entrenamiento);
 	}
