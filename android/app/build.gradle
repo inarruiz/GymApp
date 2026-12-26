@@ -2,6 +2,13 @@ plugins {
     id 'com.android.application' version '9.0.1'
 }
 
+// Se genera una copia para compilar sin incluir el módulo ni el servidor de escritorio.
+def javaCompartido = tasks.register('copiarJavaCompartido', Sync) {
+    from '../../src'
+    include 'gymapp/modelo/*.java', 'gymapp/catalogo/*.java', 'gymapp/web/JsonEntrenamientos.java'
+    into layout.buildDirectory.dir('generado/javaCompartido')
+}
+
 android {
     namespace 'com.gymapp.android'
     compileSdk 36
@@ -17,6 +24,11 @@ android {
     sourceSets {
         main {
             assets.srcDir '../../web'
+            java.srcDir 'build/generado/javaCompartido'
         }
     }
+}
+
+tasks.matching { it.name == 'preBuild' }.configureEach {
+    dependsOn javaCompartido
 }

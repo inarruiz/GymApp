@@ -1,6 +1,5 @@
 package gymapp.web;
 
-import java.time.LocalDate;
 import java.util.HashMap;
 
 import gymapp.catalogo.CatalogoEjercicios;
@@ -21,13 +20,7 @@ public class AccionesWeb {
 
 	public int ejecutar(String ruta, HashMap<String, String> datos) {
 		if (ruta.equals("/api/entrenamientos")) {
-			String nombre = texto(datos, "nombre");
-			int id = 1;
-			while (entrenamientos.buscar(id) != null) {
-				id++;
-			}
-			entrenamientos.añadirEntrenamiento(new Entrenamiento(id, nombre, LocalDate.now()));
-			return id;
+			return entrenamientos.crearEntrenamiento(texto(datos, "nombre"));
 		}
 
 		Entrenamiento sesion = entrenamientos.buscar(entero(datos, "entrenamiento"));

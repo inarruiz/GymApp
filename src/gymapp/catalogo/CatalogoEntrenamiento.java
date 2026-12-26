@@ -1,5 +1,6 @@
 package gymapp.catalogo;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 import gymapp.modelo.Entrenamiento;
@@ -14,6 +15,18 @@ public class CatalogoEntrenamiento {
 	
 	public void añadirEntrenamiento(Entrenamiento e1) {
 		entrenamientos.add(e1);
+	}
+
+	public int crearEntrenamiento(String nombre) {
+		if (nombre == null || nombre.trim().isEmpty()) {
+			throw new IllegalArgumentException("Introduce el nombre del entrenamiento.");
+		}
+		int id = 1;
+		while (buscar(id) != null) {
+			id++;
+		}
+		añadirEntrenamiento(new Entrenamiento(id, nombre.trim(), LocalDate.now()));
+		return id;
 	}
 	
 	public void eliminarEntrenamiento(Entrenamiento e1) {

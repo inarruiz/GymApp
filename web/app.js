@@ -1,6 +1,7 @@
 let entrenamientos = [];
 let catalogo = [];
 let version;
+const android = window.GymAppAndroid;
 const sesiones = document.getElementById("sesiones");
 const selector = document.getElementById("selector");
 const actualizar = document.getElementById("actualizar");
@@ -152,8 +153,6 @@ function mostrarEntrenamiento(id) {
 }
 
 function mostrarDatos(datos, idSeleccionado) {
-    document.body.classList.toggle("vista-previa", datos.vistaPrevia === true);
-    document.getElementById("aviso-prueba").hidden = !datos.vistaPrevia;
     entrenamientos = datos.entrenamientos;
     catalogo = datos.catalogo;
     version = datos.version;
@@ -163,7 +162,9 @@ function mostrarDatos(datos, idSeleccionado) {
     detalleSesion.hidden = vacio;
     estado.hidden = !vacio;
     if (vacio) {
-        estado.textContent = "Crea tu primer entrenamiento para añadir ejercicios y registrar series.";
+        estado.textContent = android
+            ? "Pulsa + Entrenamiento para crear tu primera sesión. Los datos se perderán al cerrar la app."
+            : "Crea tu primer entrenamiento para añadir ejercicios y registrar series.";
         return;
     }
     const seleccion = entrenamientos.find(sesion => sesion.id === idSeleccionado);
@@ -174,15 +175,21 @@ async function cargarEntrenamientos() {
     actualizar.disabled = true;
     document.getElementById("nuevo").disabled = true;
     try {
-        const respuesta = await fetch("/api/datos");
-        if (!respuesta.ok) {
-            throw new Error("Error HTTP " + respuesta.status);
+        if (android) {
+            mostrarDatos(JSON.parse(android.consultarEntrenamientos()), Number(selector.value));
+        } else {
+            const respuesta = await fetch("/api/datos");
+            if (!respuesta.ok) {
+                throw new Error("Error HTTP " + respuesta.status);
+            }
+            mostrarDatos(await respuesta.json(), Number(selector.value));
         }
-        mostrarDatos(await respuesta.json(), Number(selector.value));
         document.getElementById("nuevo").disabled = false;
     } catch (error) {
         estado.hidden = false;
-        estado.textContent = "No se pudieron consultar los entrenamientos. Comprueba que GymApp esté en ejecución y pulsa Actualizar.";
+        estado.textContent = android
+            ? "No se pudieron consultar los entrenamientos."
+            : "No se pudieron consultar los entrenamientos. Comprueba que GymApp esté en ejecución y pulsa Actualizar.";
         navegacion.hidden = true;
         detalleSesion.hidden = true;
     } finally {
@@ -260,10 +267,20 @@ async function guardarCambios(evento) {
     if (guardar.disabled) return;
     guardar.disabled = true;
     errorFormulario.textContent = "";
-    const datos = new URLSearchParams(new FormData(formulario));
-    datos.set("version", version);
-    datos.set("entrenamiento", selector.value);
     try {
+        if (android) {
+            const resultado = JSON.parse(android.crearEntrenamiento(formulario.elements.nombre.value));
+            if (resultado.error) {
+                errorFormulario.textContent = resultado.error;
+                return;
+            }
+            dialogo.close();
+            mostrarDatos(resultado.datos, resultado.id);
+            return;
+        }
+        const datos = new URLSearchParams(new FormData(formulario));
+        datos.set("version", version);
+        datos.set("entrenamiento", selector.value);
         const respuesta = await fetch("/api/" + formulario.dataset.ruta, {
             method: "POST",
             headers: { "X-GymApp": "web" },
@@ -280,7 +297,9 @@ async function guardarCambios(evento) {
             lista.querySelectorAll("details")[Number(datos.get("posicion")) - 1].scrollIntoView({ block: "nearest" });
         }
     } catch (error) {
-        errorFormulario.textContent = "No se pudo confirmar el cambio. Comprueba la conexión y pulsa Actualizar.";
+        errorFormulario.textContent = android
+            ? "No se pudo crear el entrenamiento."
+            : "No se pudo confirmar el cambio. Comprueba la conexión y pulsa Actualizar.";
     } finally {
         guardar.disabled = false;
     }
@@ -308,4 +327,9 @@ document.getElementById("anadir").addEventListener("click", abrirEjercicio);
 agrupar.addEventListener("click", abrirSuperset);
 document.getElementById("cerrar").addEventListener("click", () => dialogo.close());
 formulario.addEventListener("submit", guardarCambios);
+if (android) {
+    document.body.classList.add("android");
+    document.getElementById("aviso-memoria").hidden = false;
+    document.getElementById("sin-ejercicios").textContent = "Este entrenamiento todavía no tiene ejercicios.";
+}
 cargarEntrenamientos();
