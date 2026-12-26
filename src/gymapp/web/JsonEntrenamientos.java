@@ -53,6 +53,7 @@ public class JsonEntrenamientos {
 	private static void añadirEjercicio(StringBuilder json, EjercicioEntrenamiento ejercicio) {
 		json.append("{\"orden\":").append(ejercicio.getOrden());
 		json.append(",\"nombre\":").append(texto(ejercicio.getEjercicio().getNombre()));
+		json.append(",\"grupoMuscular\":").append(texto(ejercicio.getEjercicio().getGrupoMuscular()));
 		json.append(",\"numeroSuperset\":").append(ejercicio.getNumeroSuperset());
 		json.append(",\"series\":[");
 		for (int numero = 1; numero <= ejercicio.obtenerCantidadSeries(); numero++) {

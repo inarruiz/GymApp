@@ -19,8 +19,7 @@ import java.io.InputStream;
 
 public class MainActivity extends Activity {
     private static final String ORIGEN = "https://appassets.androidplatform.net";
-    // Los entrenamientos sobreviven a la rotación de pantalla mientras dure el proceso.
-    private static final PuenteEntrenamientos PUENTE = new PuenteEntrenamientos();
+    private PuenteEntrenamientos puente;
     private WebView pantalla;
 
     @Override
@@ -32,7 +31,8 @@ public class MainActivity extends Activity {
         pantalla.getSettings().setAllowContentAccess(false);
         pantalla.getSettings().setBlockNetworkLoads(true);
         pantalla.setWebViewClient(new ContenidoLocal());
-        pantalla.addJavascriptInterface(PUENTE, "GymAppAndroid");
+        puente = new PuenteEntrenamientos(getApplicationContext());
+        pantalla.addJavascriptInterface(puente, "GymAppAndroid");
 
         FrameLayout contenedor = new FrameLayout(this);
         contenedor.addView(pantalla);
@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         pantalla.removeJavascriptInterface("GymAppAndroid");
         pantalla.destroy();
+        puente.cerrar();
         super.onDestroy();
     }
 

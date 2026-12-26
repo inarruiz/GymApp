@@ -27,8 +27,8 @@ button { background: none; border: 0; padding: 0; }
 }
 .cabecera .contenedor, .barra { justify-content: space-between; }
 .cabecera .contenedor { height: 74px; }
-#aviso-memoria { font-size: 13px; color: var(--secundario); }
-.android #actualizar { display: none; }
+#aviso-local { font-size: 13px; color: var(--secundario); }
+.android:not(.error-carga) #actualizar { display: none; }
 .android #sin-ejercicios { padding: 12px 0; }
 .android #estado { max-width: 520px; width: 100%; justify-self: center; }
 .marca { gap: 12px; font-size: 25px; letter-spacing: -1.2px; font-weight: 800; }
@@ -217,6 +217,8 @@ details[open] .flecha { transform: rotate(225deg); margin-top: 5px; }
     flex-shrink: 0;
 }
 .nombre { font-weight: 700; font-size: 18px; letter-spacing: -.4px; }
+.identidad { display: grid; gap: 3px; min-width: 0; }
+.grupo { font-size: 13px; color: var(--secundario); overflow-wrap: anywhere; }
 .cantidad { font-size: 14px; color: var(--secundario); margin-left: auto; white-space: nowrap; }
 table {
     width: calc(100% - 46px);
@@ -328,6 +330,6 @@ fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
 }
 @media (max-width: 380px) {
     .marca { font-size: 18px; gap: 6px; }
-    #aviso-memoria { font-size: 12px; }
+    #aviso-local { font-size: 12px; }
     #actualizar, #nuevo { font-size: 12px; padding: 8px 6px; }
 }

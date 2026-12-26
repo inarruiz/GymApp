@@ -67,6 +67,9 @@ function crearEjercicio(ejercicio) {
     const detalle = plantilla.content.firstElementChild.cloneNode(true);
     detalle.querySelector(".orden").textContent = ejercicio.orden;
     detalle.querySelector(".nombre").textContent = ejercicio.nombre;
+    const grupo = detalle.querySelector(".grupo");
+    grupo.textContent = ejercicio.grupoMuscular || "";
+    grupo.hidden = !ejercicio.grupoMuscular;
     const cantidad = ejercicio.series.length;
     detalle.querySelector(".cantidad").textContent = cantidad + " " + etiquetaCantidad(cantidad, "serie");
     detalle.querySelector("table").hidden = cantidad === 0;
@@ -163,7 +166,7 @@ function mostrarDatos(datos, idSeleccionado) {
     estado.hidden = !vacio;
     if (vacio) {
         estado.textContent = android
-            ? "Pulsa + Entrenamiento para crear tu primera sesión. Los datos se perderán al cerrar la app."
+            ? "Pulsa + Entrenamiento para crear tu primera sesión. Se guardará en este móvil."
             : "Crea tu primer entrenamiento para añadir ejercicios y registrar series.";
         return;
     }
@@ -176,7 +179,13 @@ async function cargarEntrenamientos() {
     document.getElementById("nuevo").disabled = true;
     try {
         if (android) {
-            mostrarDatos(JSON.parse(android.consultarEntrenamientos()), Number(selector.value));
+            const datos = JSON.parse(android.consultarEntrenamientos());
+            if (datos.error) {
+                throw new Error(datos.error);
+            }
+            mostrarDatos(datos, Number(selector.value));
+            document.body.classList.remove("error-carga");
+            document.getElementById("aviso-local").hidden = false;
         } else {
             const respuesta = await fetch("/api/datos");
             if (!respuesta.ok) {
@@ -188,8 +197,12 @@ async function cargarEntrenamientos() {
     } catch (error) {
         estado.hidden = false;
         estado.textContent = android
-            ? "No se pudieron consultar los entrenamientos."
+            ? "No se pudieron leer los entrenamientos. Pulsa Actualizar para volver a intentarlo."
             : "No se pudieron consultar los entrenamientos. Comprueba que GymApp esté en ejecución y pulsa Actualizar.";
+        if (android) {
+            document.body.classList.add("error-carga");
+            document.getElementById("aviso-local").hidden = true;
+        }
         navegacion.hidden = true;
         detalleSesion.hidden = true;
     } finally {
@@ -343,7 +356,6 @@ document.getElementById("cerrar").addEventListener("click", () => dialogo.close(
 formulario.addEventListener("submit", guardarCambios);
 if (android) {
     document.body.classList.add("android");
-    document.getElementById("aviso-memoria").hidden = false;
     document.getElementById("sin-ejercicios").textContent = "Pulsa + Ejercicio para añadir el primero de esta sesión.";
 }
 cargarEntrenamientos();

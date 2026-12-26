@@ -9,8 +9,13 @@ public class EjercicioEntrenamiento {
 	private ArrayList<Serie> aSerie = new ArrayList<Serie>();
 	
 	public EjercicioEntrenamiento(Ejercicio ejercicio, int orden) {
-		this.ejercicio = ejercicio;
+		this(ejercicio, orden, 0);
+	}
+
+	public EjercicioEntrenamiento(Ejercicio ejercicio, int orden, int numeroSuperset) {
+		setEjercicio(ejercicio);
 		this.orden = orden;
+		this.numeroSuperset = numeroSuperset;
 	}
 
 	public Ejercicio getEjercicio() {
@@ -18,7 +23,8 @@ public class EjercicioEntrenamiento {
 	}
 
 	public void setEjercicio(Ejercicio ejercicio) {
-		this.ejercicio = ejercicio;
+		// El historial conserva los datos del ejercicio en el momento de añadirlo.
+		this.ejercicio = new Ejercicio(ejercicio.getId(), ejercicio.getNombre(), ejercicio.getGrupoMuscular());
 	}
 
 	public int getOrden() {

@@ -1,19 +1,46 @@
 package com.gymapp.android;
 
+import android.content.Context;
+import android.database.SQLException;
 import android.webkit.JavascriptInterface;
 
 import gymapp.catalogo.CatalogoEjercicios;
 import gymapp.catalogo.CatalogoEntrenamiento;
 import gymapp.modelo.Ejercicio;
+import gymapp.modelo.EjercicioEntrenamiento;
 import gymapp.modelo.Entrenamiento;
 import gymapp.web.JsonEntrenamientos;
 
 public class PuenteEntrenamientos {
-    private final CatalogoEntrenamiento catalogo = new CatalogoEntrenamiento();
-    private final CatalogoEjercicios ejercicios = new CatalogoEjercicios();
+    private final BaseDatosGymApp baseDatos;
+    private CatalogoEntrenamiento catalogo;
+    private CatalogoEjercicios ejercicios;
+
+    public PuenteEntrenamientos(Context contexto) {
+        baseDatos = new BaseDatosGymApp(contexto);
+    }
+
+    public void cerrar() {
+        baseDatos.close();
+    }
+
+    private void cargarDatos() {
+        if (catalogo == null) {
+            CatalogoEntrenamiento sesiones = new CatalogoEntrenamiento();
+            CatalogoEjercicios lista = new CatalogoEjercicios();
+            baseDatos.cargar(sesiones, lista);
+            catalogo = sesiones;
+            ejercicios = lista;
+        }
+    }
 
     @JavascriptInterface
     public String consultarEntrenamientos() {
+        try {
+            cargarDatos();
+        } catch (SQLException error) {
+            return JsonEntrenamientos.error("No se pudieron leer los entrenamientos guardados. Vuelve a intentarlo.");
+        }
         return "{\"entrenamientos\":" + JsonEntrenamientos.convertir(catalogo)
                 + ",\"catalogo\":" + JsonEntrenamientos.convertirCatalogo(ejercicios) + "}";
     }
@@ -23,34 +50,47 @@ public class PuenteEntrenamientos {
         if (nombre == null || nombre.trim().isEmpty() || nombre.length() > 80) {
             return "{\"error\":\"Introduce un nombre de entre 1 y 80 caracteres.\"}";
         }
-        int id = catalogo.crearEntrenamiento(nombre);
-        return respuesta(id);
+        try {
+            cargarDatos();
+            int id = catalogo.crearEntrenamiento(nombre);
+            baseDatos.guardarEntrenamiento(catalogo.buscar(id));
+            return respuesta(id);
+        } catch (SQLException error) {
+            return errorGuardado();
+        }
     }
 
     @JavascriptInterface
     public String agregarEjercicio(int idEntrenamiento, int idEjercicio, String nombre, String grupoMuscular) {
-        Entrenamiento entrenamiento = catalogo.buscar(idEntrenamiento);
-        if (entrenamiento == null) {
-            return "{\"error\":\"El entrenamiento no existe.\"}";
+        try {
+            Entrenamiento entrenamiento = buscarEntrenamiento(idEntrenamiento);
+            Ejercicio ejercicio = seleccionarEjercicio(idEjercicio, nombre, grupoMuscular);
+            entrenamiento.añadirEjercicioDelCatalogo(ejercicio);
+            EjercicioEntrenamiento añadido = entrenamiento.obtenerEjercicio(entrenamiento.getEjercicios().size());
+            baseDatos.guardarEjercicio(entrenamiento, añadido, idEjercicio == 0);
+            return respuesta(idEntrenamiento);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
         }
+    }
 
-        Ejercicio ejercicio;
+    private Ejercicio seleccionarEjercicio(int idEjercicio, String nombre, String grupoMuscular) {
         if (idEjercicio == 0) {
             if (nombre == null || nombre.trim().isEmpty() || nombre.length() > 80) {
-                return "{\"error\":\"Introduce un nombre de entre 1 y 80 caracteres.\"}";
+                throw new IllegalArgumentException("Introduce un nombre de entre 1 y 80 caracteres.");
             }
             if (grupoMuscular == null || grupoMuscular.trim().isEmpty() || grupoMuscular.length() > 60) {
-                return "{\"error\":\"Introduce un grupo muscular de entre 1 y 60 caracteres.\"}";
+                throw new IllegalArgumentException("Introduce un grupo muscular de entre 1 y 60 caracteres.");
             }
-            ejercicio = ejercicios.crearEjercicio(nombre, grupoMuscular);
-        } else {
-            ejercicio = ejercicios.buscar(idEjercicio);
-            if (ejercicio == null) {
-                return "{\"error\":\"El ejercicio no está en el catálogo.\"}";
-            }
+            return ejercicios.crearEjercicio(nombre, grupoMuscular);
         }
-        entrenamiento.añadirEjercicioDelCatalogo(ejercicio);
-        return respuesta(idEntrenamiento);
+        Ejercicio ejercicio = ejercicios.buscar(idEjercicio);
+        if (ejercicio == null) {
+            throw new IllegalArgumentException("El ejercicio no está en el catálogo.");
+        }
+        return ejercicio;
     }
 
     @JavascriptInterface
@@ -62,13 +102,16 @@ public class PuenteEntrenamientos {
             double kilos = Double.parseDouble(peso.replace(',', '.'));
             int repeticionesSerie = Integer.parseInt(repeticiones);
             int segundos = Integer.parseInt(descanso);
-            buscarEntrenamiento(idEntrenamiento).obtenerEjercicio(posicion)
-                    .registrarSerie(kilos, repeticionesSerie, segundos);
+            EjercicioEntrenamiento ejercicio = buscarEntrenamiento(idEntrenamiento).obtenerEjercicio(posicion);
+            ejercicio.registrarSerie(kilos, repeticionesSerie, segundos);
+            baseDatos.guardarSerie(ejercicio, ejercicio.obtenerSerie(ejercicio.obtenerCantidadSeries()));
             return respuesta(idEntrenamiento);
         } catch (NumberFormatException error) {
             return JsonEntrenamientos.error("Introduce un peso válido y números enteros para las repeticiones y el descanso.");
         } catch (IllegalArgumentException error) {
             return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
         }
     }
 
@@ -79,22 +122,33 @@ public class PuenteEntrenamientos {
             if (!entrenamiento.crearSuperset(primeraPosicion, segundaPosicion)) {
                 return JsonEntrenamientos.error("Elige dos ejercicios libres en posiciones distintas.");
             }
+            baseDatos.guardarOrden(entrenamiento);
             return respuesta(idEntrenamiento);
         } catch (IllegalArgumentException error) {
             return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
         }
     }
 
     @JavascriptInterface
     public String deshacerSuperset(int idEntrenamiento, int numero) {
-        Entrenamiento entrenamiento = catalogo.buscar(idEntrenamiento);
-        if (entrenamiento == null || !entrenamiento.deshacerSuperset(numero)) {
-            return JsonEntrenamientos.error("El superset ya no existe.");
+        try {
+            Entrenamiento entrenamiento = buscarEntrenamiento(idEntrenamiento);
+            if (!entrenamiento.deshacerSuperset(numero)) {
+                return JsonEntrenamientos.error("El superset ya no existe.");
+            }
+            baseDatos.guardarOrden(entrenamiento);
+            return respuesta(idEntrenamiento);
+        } catch (IllegalArgumentException error) {
+            return JsonEntrenamientos.error(error.getMessage());
+        } catch (SQLException error) {
+            return errorGuardado();
         }
-        return respuesta(idEntrenamiento);
     }
 
     private Entrenamiento buscarEntrenamiento(int id) {
+        cargarDatos();
         Entrenamiento entrenamiento = catalogo.buscar(id);
         if (entrenamiento == null) {
             throw new IllegalArgumentException("El entrenamiento no existe.");
@@ -104,5 +158,12 @@ public class PuenteEntrenamientos {
 
     private String respuesta(int id) {
         return "{\"id\":" + id + ",\"datos\":" + consultarEntrenamientos() + "}";
+    }
+
+    private String errorGuardado() {
+        // Descarta los cambios que SQLite no confirmó. La siguiente consulta vuelve a leer el disco.
+        catalogo = null;
+        ejercicios = null;
+        return JsonEntrenamientos.error("No se pudo guardar el cambio. Vuelve a intentarlo.");
     }
 }
